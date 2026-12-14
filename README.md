@@ -27,6 +27,19 @@ pip install -r requirements.txt
 python app.py
 ```
 
+## Run in GitHub Codespaces
+
+1. In the repository, select **Code > Codespaces > Create codespace on main**.
+2. Codespaces installs the requirements and forwards port 5000. In its terminal, run:
+   ```
+   python app.py
+   ```
+3. Open the forwarded port when prompted.
+
+Codespaces uses the `virtual` DMX backend, so it is suitable for trying the interface but cannot
+control USB-DMX hardware or Art-Net devices on your venue's local network. Keep the forwarded port
+private because the app has no login.
+
 ## Output setup
 
 The console starts in `both` mode: Art-Net is broadcast on your network and a USB-DMX dongle is

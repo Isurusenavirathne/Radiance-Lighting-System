@@ -1,0 +1,15 @@
+{
+  "name": "Radiance Lighting System",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "postCreateCommand": "python -m pip install -r requirements.txt",
+  "containerEnv": {
+    "DMX_BACKEND": "virtual"
+  },
+  "forwardPorts": [5000],
+  "portsAttributes": {
+    "5000": {
+      "label": "Radiance Lighting System",
+      "onAutoForward": "openBrowser"
+    }
+  }
+}
