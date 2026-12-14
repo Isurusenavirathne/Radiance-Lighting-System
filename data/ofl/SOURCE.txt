@@ -1,0 +1,5 @@
+﻿Open Fixture Library snapshot used to build storage/fixtures.db
+repository : https://github.com/OpenLightingProject/open-fixture-library
+commit     : bb3d9dba0d3496e23c6b802ae3091b102f8df291
+downloaded : 2026-12-13
+license    : MIT (see OFL-LICENSE.txt)

@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Your show data and settings (created at runtime - keep these private)
+storage/patch.json
+storage/groups.json
+storage/presets.json
+storage/custom_fx.json
+storage/interface_config.json
+storage/setups/
+storage/*.db-wal
+storage/*.db-shm
+
+# Raw Open Fixture Library download
+# (rebuild with: python tools/build_fixture_database.py --download)
+data/ofl/*
+!data/ofl/SOURCE.txt
+!data/ofl/OFL-LICENSE.txt
+
+# Firmware secrets
+firmware/**/secrets.h
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

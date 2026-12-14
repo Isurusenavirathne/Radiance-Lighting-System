@@ -1,0 +1,9 @@
+# Radiance Lighting System v1.0 - needs Python 3.10 or newer
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.5
+
+# USB DMX output (FTDI "Open DMX" style dongles). Art-Net works without these two.
+pyserial>=3.5
+# Optional: FTDI D2XX driver access on Windows (used when the COM port is set to AUTO).
+ftd2xx; platform_system == "Windows"

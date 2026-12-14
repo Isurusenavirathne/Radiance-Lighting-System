@@ -1,0 +1,1586 @@
+{
+  "GENERIC_DIMMER_1CH": {
+    "name": "Generic Dimmer 1ch",
+    "manufacturer": "Generic",
+    "category": "Generic & Dimmer",
+    "channel_count": 1,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      }
+    ]
+  },
+  "THEATRE_FRESNEL_2CH": {
+    "name": "Theatre Fresnel with Zoom 2ch",
+    "manufacturer": "Generic",
+    "category": "Generic & Dimmer",
+    "channel_count": 2,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Zoom",
+        "type": "zoom",
+        "default_value": 128
+      }
+    ]
+  },
+  "BLINDER_2CH_WW_CW": {
+    "name": "Audience Blinder 2ch (Warm/Cool White)",
+    "manufacturer": "Generic",
+    "category": "Generic & Dimmer",
+    "channel_count": 2,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Warm White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Cool White",
+        "type": "white",
+        "default_value": 0
+      }
+    ]
+  },
+  "BLINDER_4CH_COB": {
+    "name": "COB Matrix Blinder 4ch (4-Cell)",
+    "manufacturer": "Generic",
+    "category": "Generic & Dimmer",
+    "channel_count": 4,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Cell 1 Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Cell 2 Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Cell 3 Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Cell 4 Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      }
+    ]
+  },
+  "HOUSE_LIGHTS_1CH": {
+    "name": "House Lights Sanctuary Dimmer 1ch",
+    "manufacturer": "Architectural",
+    "category": "Generic & Dimmer",
+    "channel_count": 1,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "House Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      }
+    ]
+  },
+  "HOUSE_LIGHTS_4CH": {
+    "name": "House Lights 4-Zone Architectural 4ch",
+    "manufacturer": "Architectural",
+    "category": "Generic & Dimmer",
+    "channel_count": 4,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Zone 1 Front",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Zone 2 Center",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Zone 3 Rear",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Zone 4 Balcony",
+        "type": "dimmer",
+        "default_value": 0
+      }
+    ]
+  },
+  "PAR_RGB_3CH": {
+    "name": "PAR RGB 3ch",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 3,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      }
+    ]
+  },
+  "PAR_RGBW_4CH": {
+    "name": "PAR RGBW 4ch (R,G,B,W)",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 4,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      }
+    ]
+  },
+  "PAR_FLAT_4CH_DIM": {
+    "name": "Flat Par 4ch (Dim,Red,Green,Blue)",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 4,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      }
+    ]
+  },
+  "PAR_DIM_RGBW_5CH": {
+    "name": "Studio PAR 5ch (Dim,Red,Green,Blue,White)",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 5,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      }
+    ]
+  },
+  "PAR_RGBWA_5CH": {
+    "name": "PAR RGBWA 5ch (R,G,B,W,Amber)",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 5,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Amber",
+        "type": "amber",
+        "default_value": 0
+      }
+    ]
+  },
+  "PAR_RGBWA_UV_6CH": {
+    "name": "PAR RGBWA+UV 6ch",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 6,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Amber",
+        "type": "amber",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "UV",
+        "type": "uv",
+        "default_value": 0
+      }
+    ]
+  },
+  "PAR_FLAT_7CH": {
+    "name": "Flat Par 7ch (Dim,Strobe,Func,Spd,R,G,B)",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 7,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Function",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Speed",
+        "type": "speed",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      }
+    ]
+  },
+  "PAR_FLAT_8CH": {
+    "name": "Flat Par 8ch (Dim,R,G,B,W,Strobe,Auto,Spd)",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 8,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Function",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "Speed",
+        "type": "speed",
+        "default_value": 0
+      }
+    ]
+  },
+  "LED_BAR_8CH": {
+    "name": "LED Pixel Batten / Wall Washer 8ch",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 8,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Chase Program",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "Chase Speed",
+        "type": "speed",
+        "default_value": 0
+      }
+    ]
+  },
+  "LED_BAR_24CH_8PIXEL": {
+    "name": "LED Bar 24ch (8-Pixel RGB Segments)",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 24,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "P1 Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "P1 Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "P1 Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "P2 Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "P2 Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "P2 Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "P3 Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "P3 Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "P3 Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 9,
+        "name": "P4 Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 10,
+        "name": "P4 Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 11,
+        "name": "P4 Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 12,
+        "name": "P5 Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 13,
+        "name": "P5 Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 14,
+        "name": "P5 Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 15,
+        "name": "P6 Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 16,
+        "name": "P6 Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 17,
+        "name": "P6 Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 18,
+        "name": "P7 Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 19,
+        "name": "P7 Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 20,
+        "name": "P7 Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 21,
+        "name": "P8 Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 22,
+        "name": "P8 Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 23,
+        "name": "P8 Blue",
+        "type": "blue",
+        "default_value": 0
+      }
+    ]
+  },
+  "MINI_WASH_RGBW_9CH": {
+    "name": "Mini LED Wash 7x12W 9ch",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 9,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Pan",
+        "type": "pan",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 2,
+        "name": "Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Shutter / Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "Pan/Tilt Speed",
+        "type": "speed",
+        "default_value": 0
+      }
+    ]
+  },
+  "MINI_WASH_RGBW_14CH": {
+    "name": "Mini LED Wash Extended 14ch",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 14,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Pan",
+        "type": "pan",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Pan Fine",
+        "type": "pan_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 3,
+        "name": "Tilt Fine",
+        "type": "tilt_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "P/T Speed",
+        "type": "speed",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Shutter / Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 9,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 10,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 11,
+        "name": "Color Macro",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 12,
+        "name": "Auto Mode",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 13,
+        "name": "Reset",
+        "type": "reset",
+        "default_value": 0
+      }
+    ]
+  },
+  "MOVING_HEAD_SPOT_9CH": {
+    "name": "Moving Head Spot 9ch (RGBW Color)",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 9,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Pan",
+        "type": "pan",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 2,
+        "name": "Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Shutter",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "Speed",
+        "type": "speed",
+        "default_value": 0
+      }
+    ]
+  },
+  "MOVING_HEAD_SPOT_11CH": {
+    "name": "Moving Head Spot 11ch (Gobo & Color Wheel)",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 11,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Pan",
+        "type": "pan",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Pan Fine",
+        "type": "pan_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 3,
+        "name": "Tilt Fine",
+        "type": "tilt_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Color Wheel",
+        "type": "color_wheel",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Gobo Wheel",
+        "type": "gobo",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "Shutter / Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "Focus",
+        "type": "focus",
+        "default_value": 128
+      },
+      {
+        "offset": 9,
+        "name": "Prism",
+        "type": "prism",
+        "default_value": 0
+      },
+      {
+        "offset": 10,
+        "name": "P/T Speed",
+        "type": "speed",
+        "default_value": 0
+      }
+    ]
+  },
+  "MOVING_HEAD_BEAM_14CH": {
+    "name": "Moving Head Beam 14ch",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 14,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Pan",
+        "type": "pan",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 2,
+        "name": "Pan Fine",
+        "type": "pan_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Tilt Fine",
+        "type": "tilt_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Speed",
+        "type": "speed",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Shutter",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "Color Wheel",
+        "type": "color_wheel",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "Gobo Wheel",
+        "type": "gobo",
+        "default_value": 0
+      },
+      {
+        "offset": 9,
+        "name": "Prism",
+        "type": "prism",
+        "default_value": 0
+      },
+      {
+        "offset": 10,
+        "name": "Prism Rotation",
+        "type": "prism_rot",
+        "default_value": 0
+      },
+      {
+        "offset": 11,
+        "name": "Focus",
+        "type": "focus",
+        "default_value": 128
+      },
+      {
+        "offset": 12,
+        "name": "Reset",
+        "type": "reset",
+        "default_value": 0
+      },
+      {
+        "offset": 13,
+        "name": "Function",
+        "type": "function",
+        "default_value": 0
+      }
+    ]
+  },
+  "MOVING_HEAD_WASH_ZOOM_16CH": {
+    "name": "LED Moving Head Wash with Zoom 16ch (19x15W)",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 16,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Pan",
+        "type": "pan",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Pan Fine",
+        "type": "pan_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 3,
+        "name": "Tilt Fine",
+        "type": "tilt_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "P/T Speed",
+        "type": "speed",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Shutter / Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "Red",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "Green",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 9,
+        "name": "Blue",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 10,
+        "name": "White",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 11,
+        "name": "Zoom (10-60 deg)",
+        "type": "zoom",
+        "default_value": 128
+      },
+      {
+        "offset": 12,
+        "name": "Color Temperature",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 13,
+        "name": "Color Macro",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 14,
+        "name": "Auto / Sound",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 15,
+        "name": "Reset",
+        "type": "reset",
+        "default_value": 0
+      }
+    ]
+  },
+  "HYBRID_BSW_18CH": {
+    "name": "3-in-1 Hybrid BSW (Beam/Spot/Wash) 18ch",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 18,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Pan",
+        "type": "pan",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Pan Fine",
+        "type": "pan_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 3,
+        "name": "Tilt Fine",
+        "type": "tilt_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "P/T Speed",
+        "type": "speed",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Shutter / Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "Color Wheel",
+        "type": "color_wheel",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "Fixed Gobo Wheel",
+        "type": "gobo",
+        "default_value": 0
+      },
+      {
+        "offset": 9,
+        "name": "Rotating Gobo Wheel",
+        "type": "gobo",
+        "default_value": 0
+      },
+      {
+        "offset": 10,
+        "name": "Gobo Rotation",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 11,
+        "name": "Prism",
+        "type": "prism",
+        "default_value": 0
+      },
+      {
+        "offset": 12,
+        "name": "Prism Rotation",
+        "type": "prism_rot",
+        "default_value": 0
+      },
+      {
+        "offset": 13,
+        "name": "Frost (Wash mode)",
+        "type": "frost",
+        "default_value": 0
+      },
+      {
+        "offset": 14,
+        "name": "Focus",
+        "type": "focus",
+        "default_value": 128
+      },
+      {
+        "offset": 15,
+        "name": "Zoom (Beam to Spot)",
+        "type": "zoom",
+        "default_value": 128
+      },
+      {
+        "offset": 16,
+        "name": "Auto / Macro",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 17,
+        "name": "Reset",
+        "type": "reset",
+        "default_value": 0
+      }
+    ]
+  },
+  "SPIDER_BEAM_8CH": {
+    "name": "8-Eye Spider Moving Beam 8ch",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 8,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Bar 1 Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Bar 2 Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 2,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Red Beams",
+        "type": "red",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Green Beams",
+        "type": "green",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Blue Beams",
+        "type": "blue",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "White Beams",
+        "type": "white",
+        "default_value": 0
+      }
+    ]
+  },
+  "ATOMIC_STROBE_1CH": {
+    "name": "Flash Strobe 1ch",
+    "manufacturer": "Generic",
+    "category": "Strobe & Effects",
+    "channel_count": 1,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Flash Rate",
+        "type": "shutter",
+        "default_value": 0
+      }
+    ]
+  },
+  "WATER_WAVE_EFFECT_6CH": {
+    "name": "Water Wave & Flame Projector 6ch",
+    "manufacturer": "Generic",
+    "category": "Strobe & Effects",
+    "channel_count": 6,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Color Wheel",
+        "type": "color_wheel",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Water Ripple Motor 1",
+        "type": "speed",
+        "default_value": 128
+      },
+      {
+        "offset": 4,
+        "name": "Water Ripple Motor 2",
+        "type": "speed",
+        "default_value": 128
+      },
+      {
+        "offset": 5,
+        "name": "Auto / Macro Programs",
+        "type": "function",
+        "default_value": 0
+      }
+    ]
+  },
+  "HAZER_2CH": {
+    "name": "Tour Hazer 2ch (Pump & Fan)",
+    "manufacturer": "Generic",
+    "category": "Atmospheric",
+    "channel_count": 2,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Haze Pump Volume",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Fan Speed",
+        "type": "speed",
+        "default_value": 128
+      }
+    ]
+  },
+  "FOG_MACHINE_1CH": {
+    "name": "Fog Machine Trigger 1ch",
+    "manufacturer": "Generic",
+    "category": "Atmospheric",
+    "channel_count": 1,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Fog Blast Trigger",
+        "type": "dimmer",
+        "default_value": 0
+      }
+    ]
+  },
+  "FOG_MACHINE_2CH": {
+    "name": "Fog Machine Output & Timer 2ch",
+    "manufacturer": "Generic",
+    "category": "Atmospheric",
+    "channel_count": 2,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Fog Output Volume",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Duration / Interval",
+        "type": "speed",
+        "default_value": 0
+      }
+    ]
+  },
+  "CO2_JET_1CH": {
+    "name": "Cryo CO2 Jet Blast Cannon 1ch",
+    "manufacturer": "Generic",
+    "category": "Atmospheric",
+    "channel_count": 1,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "CO2 Blast Release",
+        "type": "dimmer",
+        "default_value": 0
+      }
+    ]
+  },
+  "SPOTLIGHT_5CH_WHITE": {
+    "name": "Spotlight 5ch (Dim/WW/CW/Strobe/Zoom)",
+    "manufacturer": "Generic",
+    "category": "PAR & Wash",
+    "channel_count": 5,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 1,
+        "name": "Warm White (~3200K)",
+        "type": "amber",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Cool White (~5600K)",
+        "type": "white",
+        "default_value": 0
+      },
+      {
+        "offset": 3,
+        "name": "Strobe Effect (0=Off, 1-255=Speed)",
+        "type": "strobe",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "Zoom / Focus",
+        "type": "zoom",
+        "default_value": 128
+      }
+    ]
+  },
+  "MINI_GOBOS_16CH": {
+    "name": "Mini LED Gobo Spot 16ch",
+    "manufacturer": "Generic",
+    "category": "Moving Head",
+    "channel_count": 16,
+    "pan_degrees": 540,
+    "tilt_degrees": 270,
+    "channels": [
+      {
+        "offset": 0,
+        "name": "Pan",
+        "type": "pan",
+        "default_value": 128
+      },
+      {
+        "offset": 1,
+        "name": "Pan Fine",
+        "type": "pan_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 2,
+        "name": "Tilt",
+        "type": "tilt",
+        "default_value": 128
+      },
+      {
+        "offset": 3,
+        "name": "Tilt Fine",
+        "type": "tilt_fine",
+        "default_value": 0
+      },
+      {
+        "offset": 4,
+        "name": "P/T Speed",
+        "type": "speed",
+        "default_value": 0
+      },
+      {
+        "offset": 5,
+        "name": "Master Dimmer",
+        "type": "dimmer",
+        "default_value": 0
+      },
+      {
+        "offset": 6,
+        "name": "Shutter / Strobe",
+        "type": "shutter",
+        "default_value": 0
+      },
+      {
+        "offset": 7,
+        "name": "Color Wheel",
+        "type": "color_wheel",
+        "default_value": 0
+      },
+      {
+        "offset": 8,
+        "name": "Gobo Wheel (Fixed Patterns)",
+        "type": "gobo",
+        "default_value": 0
+      },
+      {
+        "offset": 9,
+        "name": "Gobo Shake / Rotation",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 10,
+        "name": "Prism / Effect",
+        "type": "prism",
+        "default_value": 0
+      },
+      {
+        "offset": 11,
+        "name": "Focus",
+        "type": "focus",
+        "default_value": 128
+      },
+      {
+        "offset": 12,
+        "name": "Auto Program",
+        "type": "macro",
+        "default_value": 0
+      },
+      {
+        "offset": 13,
+        "name": "Reset",
+        "type": "reset",
+        "default_value": 0
+      },
+      {
+        "offset": 14,
+        "name": "Macro Function",
+        "type": "function",
+        "default_value": 0
+      },
+      {
+        "offset": 15,
+        "name": "Control / Mode",
+        "type": "raw",
+        "default_value": 0
+      }
+    ]
+  }
+}

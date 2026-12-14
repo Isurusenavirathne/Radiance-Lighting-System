@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Radiance Lighting System</title>
+  <link rel="stylesheet" href="/static/css/style.css?v=7.53">
+</head>
+<body>
+  <div id="toastContainer" class="toast-container"></div>
+
+  <header class="top-ribbon">
+    <div class="ribbon-left">
+      <span class="app-logo">✨ Radiance Lighting</span>
+      <span id="statusBadge" class="status-badge offline clickable-badge" title="Click to configure DMX Output Interface (Art-Net / USB FTDI / Dual / Offline)" role="button" tabindex="0">
+        <span class="status-dot"></span>
+        <span id="statusLabel">Art-Net 6454</span>
+      </span>
+      <span id="fpsBadge" class="fps-badge" title="Active Engine Frame Rate & Period">33 FPS · 30ms</span>
+      <button id="openInterfaceModalBtn" class="btn-sm-action" style="padding:4px 10px; font-weight:700; color:var(--accent-cyan); border-color:rgba(86,212,221,0.4)" title="Configure Output Hardware & Interfaces">🔌 Output Setup</button>
+      <button id="openShowfileModal" class="btn-sm-action" style="padding:4px 10px; font-weight:700; color:var(--accent-blue); border-color:rgba(88,166,255,0.4)">💾 Save / Open Setup</button>
+    </div>
+
+    <nav class="ribbon-center">
+      <button class="tab-btn active" data-tab="playback">🎭 Playback</button>
+      <button class="tab-btn" data-tab="fxEngine">⚡ FX Engine</button>
+      <button class="tab-btn" data-tab="studio">🎨 Fixture Studio</button>
+      <button class="tab-btn" data-tab="visualizer3d">🌐 3D Stage</button>
+      <button class="tab-btn designer-only" data-tab="fixtures">🔌 Fixtures &amp; Patch</button>
+      <button class="tab-btn designer-only" data-tab="groups">📑 Pages &amp; Groups</button>
+      <button class="tab-btn designer-only" data-tab="dmx">📊 DMX Universe</button>
+    </nav>
+    <div class="ribbon-right">
+      <!-- Mode Toggle: Designer vs Live Show (Volunteer-Safe) -->
+      <button id="btnConsoleModeToggle" class="mode-toggle-btn designer-mode" title="Toggle between Designer Mode (Editing &amp; Patching) and Live Show Mode (Volunteer-Safe Playback)">
+        <span class="mode-icon">🛠️</span>
+        <span class="mode-text">DESIGNER</span>
+      </button>
+
+      <!-- Persistent Top Grand Master -->
+      <div class="grand-master-top-dock" title="Grand Master Output Level (0-100%)">
+        <span class="gm-top-label">GM</span>
+        <input type="range" id="topGrandMaster" min="0" max="255" value="255" class="gm-top-slider">
+        <span id="topGrandMasterVal" class="gm-top-val">100%</span>
+      </div>
+      <button id="clearBtn" class="clear-btn" title="Clear manual overrides [Esc]">CLEAR</button>
+      <button id="blindBtn" class="blind-btn" title="Toggle Blind Mode [B]">BLIND</button>
+      <button id="blackoutBtn" class="dbo-btn" title="Instant Dead Blackout [Space]">⚡ DBO</button>
+    </div>
+  </header>
+
+  <!-- Persistent Live Quick-Palette Bar -->
+  <div class="quick-palette-bar" id="quickPaletteBar">
+    <div class="qp-label">🎨 QUICK PALETTES:</div>
+    <div class="qp-scroll">
+      <button type="button" class="qp-btn qp-color" data-color="warm_white" style="--c:#ffe0b2" title="Warm White 2800K"><span class="qp-dot" style="background:#ffe0b2"></span>Warm White</button>
+      <button type="button" class="qp-btn qp-color" data-color="cool_white" style="--c:#f0f8ff" title="Cool White 6000K"><span class="qp-dot" style="background:#f0f8ff"></span>Cool White</button>
+      <button type="button" class="qp-btn qp-color" data-color="amber" style="--c:#ffaa00" title="Sunburst Amber"><span class="qp-dot" style="background:#ffaa00"></span>Gold</button>
+      <button type="button" class="qp-btn qp-color" data-color="neon_cyan" style="--c:#00f3ff" title="Neon Cyan"><span class="qp-dot" style="background:#00f3ff"></span>Cyan</button>
+      <button type="button" class="qp-btn qp-color" data-color="deep_blue" style="--c:#0055ff" title="Deep Royal Blue"><span class="qp-dot" style="background:#0055ff"></span>Royal Blue</button>
+      <button type="button" class="qp-btn qp-color" data-color="fire_red" style="--c:#ff2222" title="Fire Red"><span class="qp-dot" style="background:#ff2222"></span>Red</button>
+      <button type="button" class="qp-btn qp-color" data-color="electric_pink" style="--c:#ff007f" title="Electric Pink"><span class="qp-dot" style="background:#ff007f"></span>Pink</button>
+      <button type="button" class="qp-btn qp-color" data-color="lime_green" style="--c:#39ff14" title="Fiesta Lime"><span class="qp-dot" style="background:#39ff14"></span>Lime</button>
+      <button type="button" class="qp-btn qp-color" data-color="sanctuary_violet" style="--c:#8a2be2" title="Sanctuary Violet"><span class="qp-dot" style="background:#8a2be2"></span>Violet</button>
+      <span class="qp-divider"></span>
+      <button type="button" class="qp-btn qp-pos" data-pos="center" title="Focus Center Altar">🎯 Altar Focus</button>
+      <button type="button" class="qp-btn qp-pos" data-pos="fan_wide" title="Wide Stage Fan">📐 Wide Fan</button>
+      <button type="button" class="qp-btn qp-pos" data-pos="sky" title="Sky Beams">⬆️ Sky Beams</button>
+      <button type="button" class="qp-btn qp-pos" data-pos="crowd" title="Audience Wash">👥 Audience</button>
+    </div>
+  </div>
+
+  <div class="console-root" id="consoleRoot">
+    <!-- LEFT PANEL -->
+    <aside class="left-panel" id="leftPanel">
+      <div class="panel-section-header">
+        <div style="display:flex; align-items:center; gap:6px">
+          <button type="button" id="btnToggleLeftPanel" class="btn-collapse-sidebar" title="Collapse / Expand Sidebar for full-screen Playback grid">◀</button>
+          <span class="section-label" style="margin:0">Pages</span>
+        </div>
+        <div style="display:flex; gap:4px">
+          <button id="openEditPageModal" class="btn-sm-action designer-only" title="Edit active page fixtures & name">⚙️ Edit</button>
+          <button id="openNewPageModal" class="btn-sm-action designer-only">+ New Page</button>
+        </div>
+      </div>
+      <div id="pageTabBar" class="page-tab-bar"></div>
+      
+      <!-- GROUPS SECTION -->
+      <div class="panel-section-header" style="margin-top:14px">
+        <span class="section-label" style="margin:0">Groups</span>
+        <button id="openNewGroupBtn" class="btn-sm-action designer-only" style="color:var(--accent-blue)">+ New Group</button>
+      </div>
+      <div id="groupList" class="group-list"></div>
+
+      <div class="panel-section-header" style="margin-top:14px">
+        <span class="section-label" style="margin:0">Fixtures</span>
+        <span id="selectedCountBadge" class="selected-count-pill">0 Selected</span>
+      </div>
+      <div class="fixture-select-bar">
+        <button id="selAllBtn" class="sel-action-btn" title="Select all visible fixtures">All</button>
+        <button id="selInvertBtn" class="sel-action-btn" title="Invert selection">Invert</button>
+        <button id="selClearBtn" class="sel-action-btn" title="Clear selection">Clear</button>
+      </div>
+      <div id="fixtureList"></div>
+    </aside>
+
+    <!-- CENTER PANEL -->
+    <main class="center-panel">
+      <!-- Playback Tab -->
+      <div id="panePlayback" class="tab-pane active">
+        <div class="playback-scroll-area">
+          <div class="kbd-shortcuts-bar">
+            <span>⌨️ <strong>Keyboard Controls:</strong></span>
+            <span class="kbd-badge"><kbd>Space</kbd> Blackout</span>
+            <span class="kbd-badge"><kbd>B</kbd> Blind</span>
+            <span class="kbd-badge"><kbd>Esc</kbd> Clear</span>
+            <span class="kbd-badge"><kbd>1</kbd>–<kbd>9</kbd> Scenes</span>
+            <span class="kbd-badge"><kbd>↑</kbd> <kbd>↓</kbd> Master</span>
+            <span class="kbd-badge"><kbd>L</kbd> Locate</span>
+          </div>
+
+          <!-- One-Touch Church Service Mood Bar (Customizable Quick Looks) -->
+          <div class="service-mood-bar" id="serviceMoodBar">
+            <div class="mood-bar-left">
+              <span class="mood-bar-title">⛪ CHURCH MOODS:</span>
+              <div class="mood-buttons-group" id="moodButtonsGroup">
+                <!-- Dynamically populated mood buttons -->
+              </div>
+            </div>
+            <div class="mood-bar-right">
+              <button type="button" id="btnConfigureMoods" class="btn-sm-action designer-only" style="padding:2px 8px; font-size:0.68rem" title="Customize mood scene links, names, and colors">⚙️ Map Moods</button>
+            </div>
+          </div>
+
+          <!-- Stage Rig Strip: Live Birds-Eye Overview -->
+          <div class="stage-strip-container" id="stageStripContainer">
+            <div class="stage-strip-header">
+              <div style="display:flex; align-items:center; gap:8px">
+                <span class="stage-strip-title">Stage Rig Overview</span>
+                <span id="stageStripActiveCount" class="stage-strip-badge">0 / 0 Active</span>
+              </div>
+              <div style="display:flex; gap:6px; align-items:center">
+                <button type="button" id="stageStripLocateAll" class="btn-sm-action" style="padding:2px 8px; font-size:0.68rem; color:var(--accent-yellow); border-color:rgba(210,153,34,0.4)" title="Locate all visible fixtures for 5 seconds">💡 Locate All</button>
+                <button type="button" id="stageStripSelectAll" class="btn-sm-action" style="padding:2px 8px; font-size:0.68rem" title="Select all fixtures in programmer">Select All</button>
+              </div>
+            </div>
+            <div class="stage-strip-track" id="stageStripTrack"></div>
+          </div>
+
+          <div class="playback-header-row" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <div class="section-label" style="margin:0">Scenes — Mutually Exclusive</div>
+            <button id="btnRecordScene" class="btn-record-action" title="Capture current levels as a new Scene">🔴 + Record Scene</button>
+          </div>
+
+          <!-- Scene Speed Control Bar -->
+          <div class="scene-speed-control-bar" id="sceneSpeedControlBar">
+            <div class="speed-bar-left">
+              <span class="speed-bar-label">⏱️ Scene Speed:</span>
+              <div class="speed-btn-group">
+                <button type="button" class="speed-quick-btn" data-speed="0" title="0.0s Instant Cut / Snap">0s Cut</button>
+                <button type="button" class="speed-quick-btn" data-speed="0.5" title="0.5s Fast Snap">0.5s</button>
+                <button type="button" class="speed-quick-btn" data-speed="1.5" title="1.5s Medium Crossfade">1.5s</button>
+                <button type="button" class="speed-quick-btn" data-speed="3.0" title="3.0s Smooth Theater Crossfade">3.0s</button>
+                <button type="button" class="speed-quick-btn" data-speed="5.0" title="5.0s Slow Worship Drift">5.0s</button>
+              </div>
+            </div>
+            <div class="speed-bar-right">
+              <button type="button" id="btnLiveFadeOverride" class="speed-override-toggle" title="Toggle between each scene's programmed default speed and live fader/button speed">
+                <span class="speed-toggle-icon">⚡</span>
+                <span id="speedOverrideLabel">Live Speed Override: OFF</span>
+              </button>
+              <div class="speed-active-pill" id="speedActivePill" title="Live speed applied when override is active">2.0s</div>
+            </div>
+          </div>
+
+          <!-- Scene Filter Bar: All, Steady, Dynamic FX + Grid Zoom & Size Dock -->
+          <div class="scene-filter-bar" id="sceneFilterBar" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+            <div style="display:flex; align-items:center; gap:6px">
+              <span class="filter-bar-label">👀 View:</span>
+              <button type="button" class="scene-filter-pill active" data-filter="all">All (<span id="countScenesAll">0</span>)</button>
+              <button type="button" class="scene-filter-pill pill-steady" data-filter="steady">🕊️ Steady Looks (<span id="countScenesSteady">0</span>)</button>
+              <button type="button" class="scene-filter-pill pill-fx" data-filter="fx">✨ Dynamic FX (<span id="countScenesFx">0</span>)</button>
+            </div>
+
+            <!-- Interactive Grid Zoom & Button Size Dock -->
+            <div class="grid-zoom-toolbar" id="gridZoomToolbar" title="Resize button sizes and control grid columns">
+              <span class="zoom-toolbar-label">📐 Size:</span>
+              <div class="zoom-preset-btns">
+                <button type="button" class="zoom-preset-btn" data-preset="s" title="Compact (Small) buttons">S</button>
+                <button type="button" class="zoom-preset-btn active" data-preset="m" title="Medium (Default) buttons">M</button>
+                <button type="button" class="zoom-preset-btn" data-preset="l" title="Large buttons">L</button>
+                <button type="button" class="zoom-preset-btn" data-preset="xl" title="Extra Large (Touch pads)">XL</button>
+              </div>
+              <div class="zoom-slider-wrap" title="Drag to freely expand or reduce button sizes">
+                <span style="font-size:0.75rem; color:var(--text-muted)">🔍</span>
+                <input type="range" id="gridZoomSlider" min="150" max="420" value="210" class="zoom-range-input">
+                <span id="gridZoomVal" class="zoom-val-text">210px</span>
+              </div>
+              <div class="zoom-cols-wrap" title="Lock maximum columns across the screen (prevents buttons stretching too wide on zoom out)">
+                <span class="zoom-toolbar-label">Cols:</span>
+                <select id="gridColsSelect" class="zoom-cols-select">
+                  <option value="auto">Auto</option>
+                  <option value="4">4 Cols</option>
+                  <option value="5">5 Cols</option>
+                  <option value="6">6 Cols</option>
+                  <option value="8">8 Cols</option>
+                  <option value="10">10 Cols</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="sceneGrid" class="scene-grid"></div>
+
+          <div class="playback-header-row" style="display:flex; justify-content:space-between; align-items:center; margin:16px 0 8px">
+            <div class="section-label" style="margin:0">Switches — Additive Overlays</div>
+            <button id="btnRecordSwitch" class="btn-record-action" title="Capture current levels as a new Switch">⚡ + Record Switch</button>
+          </div>
+          <div id="switchGrid" class="switch-grid"></div>
+        </div>
+        <div class="fader-dock">
+          <!-- 1. Grand Master -->
+          <div class="fader-unit master-unit">
+            <div class="fader-label">Grand Master</div>
+            <div class="fader-track-wrapper">
+              <div class="fader-notches">
+                <span>100%</span>
+                <span>75%</span>
+                <span>50%</span>
+                <span>25%</span>
+                <span>0%</span>
+              </div>
+              <div class="fader-track" id="masterTrack">
+                <div class="fader-slot-line"></div>
+                <div class="fader-thumb thumb-blue" id="masterThumb"></div>
+              </div>
+            </div>
+            <div class="fader-value" id="masterValue">255</div>
+          </div>
+
+          <!-- 2. Fade Time -->
+          <div class="fader-unit fade-unit">
+            <div class="fader-label">Fade Time</div>
+            <div class="fader-track-wrapper">
+              <div class="fader-notches">
+                <span>10s</span>
+                <span>7.5s</span>
+                <span>5.0s</span>
+                <span>2.5s</span>
+                <span>0s</span>
+              </div>
+              <div class="fader-track" id="fadeTrack">
+                <div class="fader-slot-line"></div>
+                <div class="fader-thumb thumb-amber" id="fadeThumb"></div>
+              </div>
+            </div>
+            <div class="fader-value" id="fadeValue">2.0s</div>
+          </div>
+
+          <!-- 3. FX Speed / Rate Master -->
+          <div class="fader-unit speed-unit">
+            <div class="fader-label">FX Speed</div>
+            <div class="fader-track-wrapper">
+              <div class="fader-notches">
+                <span>240 BPM</span>
+                <span>180</span>
+                <span>120</span>
+                <span>60</span>
+                <span>5 BPM</span>
+              </div>
+              <div class="fader-track" id="speedTrack">
+                <div class="fader-slot-line"></div>
+                <div class="fader-thumb thumb-cyan" id="speedThumb"></div>
+              </div>
+            </div>
+            <div class="fader-value" id="speedValue">60 BPM</div>
+          </div>
+
+          <!-- 4. FX Size Master -->
+          <div class="fader-unit size-unit">
+            <div class="fader-label">FX Size</div>
+            <div class="fader-track-wrapper">
+              <div class="fader-notches">
+                <span>100%</span>
+                <span>75%</span>
+                <span>50%</span>
+                <span>25%</span>
+                <span>0%</span>
+              </div>
+              <div class="fader-track" id="fxSizeTrack">
+                <div class="fader-slot-line"></div>
+                <div class="fader-thumb thumb-green" id="fxSizeThumb"></div>
+              </div>
+            </div>
+            <div class="fader-value" id="fxSizeValue">50%</div>
+          </div>
+
+          <!-- 5. Strobe Master -->
+          <div class="fader-unit strobe-unit">
+            <div class="fader-label">Strobe Master</div>
+            <div class="fader-track-wrapper">
+              <div class="fader-notches">
+                <span>20 Hz</span>
+                <span>15 Hz</span>
+                <span>10 Hz</span>
+                <span>5 Hz</span>
+                <span>OFF</span>
+              </div>
+              <div class="fader-track" id="strobeTrack">
+                <div class="fader-slot-line"></div>
+                <div class="fader-thumb thumb-red" id="strobeThumb"></div>
+              </div>
+            </div>
+            <div class="fader-value" id="strobeValue">OFF</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated FX Engine & Busking Matrix Tab -->
+      <div id="paneFxEngine" class="tab-pane">
+        <div class="fx-engine-container">
+          <!-- FX Engine Header Ribbon -->
+          <div class="fx-engine-header">
+            <div class="fx-header-left">
+              <span class="fx-title">⚡ Categorized FX Bank &amp; Live Busking</span>
+              <span id="fxEngineStatusPill" class="fx-status-pill idle">Engine: OFF (Ready)</span>
+            </div>
+            <div class="fx-header-center">
+              <span class="fx-filter-label">🎯 Target Bank:</span>
+              <div class="fx-filter-pills" id="fxTargetFilterPills">
+                <button type="button" class="fx-cat-pill active" data-target="all">All Rig</button>
+                <button type="button" class="fx-cat-pill" data-target="custom">🎨 Custom FX</button>
+                <button type="button" class="fx-cat-pill" data-target="movers">🌟 Moving Heads</button>
+                <button type="button" class="fx-cat-pill" data-target="washes">🌈 Color Washes</button>
+                <button type="button" class="fx-cat-pill" data-target="pars">💡 PARs &amp; Ambient</button>
+                <button type="button" class="fx-cat-pill" data-target="strobes">⚡ COBs &amp; Strobes</button>
+                <button type="button" class="fx-cat-pill" data-target="selected">Selected Fixtures</button>
+              </div>
+            </div>
+            <div class="fx-header-right" style="display:flex; gap:8px; align-items:center">
+              <button type="button" id="btnOpenCustomFxModal" class="btn-primary" style="padding:6px 14px; font-weight:700; background:linear-gradient(135deg, #8957e5, #1f6feb); border:none" title="Design your own mathematical wave or color chase FX">➕ Create Custom FX</button>
+              <button type="button" id="btnKillAllFX" class="btn-danger fx-kill-btn" title="Instantly halt all running motion, waves and FX">🛑 STOP ALL FX</button>
+            </div>
+          </div>
+
+          <!-- FX Categories Area -->
+          <div class="fx-banks-scroll-area">
+            <!-- BANK 0: USER CUSTOM FX LIBRARY -->
+            <div class="fx-bank-section" data-bank="custom" id="customFxBankSection">
+              <div class="fx-bank-title">
+                <span class="fx-bank-icon">🎨</span>
+                <span>User Custom FX Library</span>
+                <span class="fx-bank-sub">Custom multi-attribute wave &amp; chase generators</span>
+                <button type="button" id="btnBankNewCustomFx" class="btn-sm-action" style="margin-left:10px; font-size:0.72rem; color:var(--accent-cyan); border-color:rgba(86,212,221,0.4); font-weight:700">+ New FX</button>
+              </div>
+              <div class="fx-cards-grid" id="customFxCardsGrid">
+                <!-- Populated dynamically from /api/fx/custom -->
+              </div>
+            </div>
+
+            <!-- BANK 1: MOVING HEAD PAN / TILT MOVEMENT -->
+            <div class="fx-bank-section" data-bank="movers">
+              <div class="fx-bank-title">
+                <span class="fx-bank-icon">🌟</span>
+                <span>Moving Head Trajectories &amp; Movement Waves</span>
+                <span class="fx-bank-sub">Synchronized / Cascaded pan &amp; tilt motion</span>
+              </div>
+              <div class="fx-cards-grid">
+                <div class="fx-card" data-wave="circle" data-type="movers" style="--fx-hue:#00f3ff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌀</span>
+                    <span class="fx-wave-name">Circle Sweep</span>
+                  </div>
+                  <div class="fx-card-desc">Smooth orbital circular sweep across stage</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Pan + Tilt</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="lissajous" data-type="movers" style="--fx-hue:#bc8cff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">♾️</span>
+                    <span class="fx-wave-name">Figure-8 / Infinity</span>
+                  </div>
+                  <div class="fx-card-desc">Harmonic 2:1 Lissajous curve with smooth crossovers</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Dual Loop</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="sweep" data-type="movers" style="--fx-hue:#58a6ff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">↔️</span>
+                    <span class="fx-wave-name">Stage Pan Sweep</span>
+                  </div>
+                  <div class="fx-card-desc">Wide horizontal sweep across the worship platform</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Pan Only</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="sky_tilt" data-type="movers" style="--fx-hue:#3fb950">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">⬆️</span>
+                    <span class="fx-wave-name">Sky Beams Tilt</span>
+                  </div>
+                  <div class="fx-card-desc">Graceful upward elevation towards sanctuary ceiling</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Tilt Slow</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="center_focus" data-type="movers" style="--fx-hue:#d29922">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🎯</span>
+                    <span class="fx-wave-name">Center Altar Cross</span>
+                  </div>
+                  <div class="fx-card-desc">Beams converge at the pulpit with gentle breathing</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Symmetric</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="ballyhoo" data-type="movers" style="--fx-hue:#ff007f">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">⚡</span>
+                    <span class="fx-wave-name">Ballyhoo Praise</span>
+                  </div>
+                  <div class="fx-card-desc">High-energy asymmetric dynamic motion for fast praise</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Fast Energy</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="fly_in" data-type="movers" style="--fx-hue:#56d4dd">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🛫</span>
+                    <span class="fx-wave-name">Fly-In Stage Sweep</span>
+                  </div>
+                  <div class="fx-card-desc">Beams sweep smoothly from ceiling down to altar</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Ease Sweep</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="can_can" data-type="movers" style="--fx-hue:#f0883e">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🩰</span>
+                    <span class="fx-wave-name">Can-Can Kick</span>
+                  </div>
+                  <div class="fx-card-desc">Alternating odd/even vertical beam kicks for upbeat praise</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Odd/Even Tilt</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="tilt_saw" data-type="movers" style="--fx-hue:#3fb950">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌊</span>
+                    <span class="fx-wave-name">Waterfall Tilt Drop</span>
+                  </div>
+                  <div class="fx-card-desc">Fast snap up followed by graceful slow glide down</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Sawtooth Tilt</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="spiral" data-type="movers" style="--fx-hue:#a371f7">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌪️</span>
+                    <span class="fx-wave-name">Orbital Spiral Vortex</span>
+                  </div>
+                  <div class="fx-card-desc">Expanding &amp; contracting dual-axis orbital spiral</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Modulated 2D</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="v_formation" data-type="movers" style="--fx-hue:#f85149">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🦅</span>
+                    <span class="fx-wave-name">Chevron V-Fan</span>
+                  </div>
+                  <div class="fx-card-desc">Symmetrical wing fan radiating outward from center stage</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Center-Out</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="head_nod" data-type="movers" style="--fx-hue:#ffaa00">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🥁</span>
+                    <span class="fx-wave-name">Kick-Drum Head Nod</span>
+                  </div>
+                  <div class="fx-card-desc">Tight rhythmic vertical snap locked to 4/4 kick beats</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Beat Punch</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BANK 2: COLOR WAVES & CHASES -->
+            <div class="fx-bank-section" data-bank="washes">
+              <div class="fx-bank-title">
+                <span class="fx-bank-icon">🌈</span>
+                <span>Color Waves &amp; Chases (RGB / Washes)</span>
+                <span class="fx-bank-sub">Dynamic color flow without altering position</span>
+              </div>
+              <div class="fx-cards-grid">
+                <div class="fx-card" data-wave="rainbow" data-type="washes" style="--fx-hue:#ffaa00">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌈</span>
+                    <span class="fx-wave-name">Rainbow Spectrum</span>
+                  </div>
+                  <div class="fx-card-desc">Continuous 360° chromatic hue rotation</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Full Spectrum</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="ocean" data-type="washes" style="--fx-hue:#00f3ff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌊</span>
+                    <span class="fx-wave-name">Ocean Blue &amp; Cyan</span>
+                  </div>
+                  <div class="fx-card-desc">Gentle wave undulating between cyan and deep royal blue</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Worship Sea</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="fire" data-type="washes" style="--fx-hue:#ff4400">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🔥</span>
+                    <span class="fx-wave-name">Sunset Fire &amp; Gold</span>
+                  </div>
+                  <div class="fx-card-desc">Lively amber-gold to deep crimson flame transition</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Holy Fire</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="worship" data-type="washes" style="--fx-hue:#8a2be2">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🕊️</span>
+                    <span class="fx-wave-name">Sanctuary Lavender</span>
+                  </div>
+                  <div class="fx-card-desc">Intimate prayer drift between violet and soft sky blue</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Prayer Warmth</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="dual_color" data-type="washes" style="--fx-hue:#f85149">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🔴</span>
+                    <span class="fx-wave-name">Dual Color Alternator</span>
+                  </div>
+                  <div class="fx-card-desc">Odd/Even fixtures alternate colors on each downbeat</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Beat Flip</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="police_chase" data-type="washes" style="--fx-hue:#ff2222">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🚨</span>
+                    <span class="fx-wave-name">Police Red &amp; Blue</span>
+                  </div>
+                  <div class="fx-card-desc">High-speed alternating Red &amp; Blue strobing impact wash</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Youth / Drama</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="aurora" data-type="washes" style="--fx-hue:#39ff14">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌌</span>
+                    <span class="fx-wave-name">Aurora Borealis</span>
+                  </div>
+                  <div class="fx-card-desc">Ethereal northern-lights emerald, cyan &amp; violet drift</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Ambient Glow</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="holy_gold" data-type="washes" style="--fx-hue:#ffaa00">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">👑</span>
+                    <span class="fx-wave-name">Holy Glory Gold</span>
+                  </div>
+                  <div class="fx-card-desc">Shimmering Warm White 3200K, Amber &amp; Sun Gold wave</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Sanctuary Gold</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="pastel_dream" data-type="washes" style="--fx-hue:#ff7eb6">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌸</span>
+                    <span class="fx-wave-name">Pastel Dream</span>
+                  </div>
+                  <div class="fx-card-desc">Soft rose, mint cyan &amp; lavender acoustic transition</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Soft Reflection</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="color_pop_chase" data-type="washes" style="--fx-hue:#ffe0b2">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">✨</span>
+                    <span class="fx-wave-name">Spotlight Color Pop</span>
+                  </div>
+                  <div class="fx-card-desc">Single bright white-gold pop cascading across blue wash</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Runner Pop</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="rgb_strobe_chase" data-type="washes" style="--fx-hue:#58a6ff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🚦</span>
+                    <span class="fx-wave-name">RGB 3-Step Staccato</span>
+                  </div>
+                  <div class="fx-card-desc">Hard-stepped primary Red → Green → Blue sequence</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">3-Step Cut</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BANK 3: PARs & INTENSITY AMBIENT -->
+            <div class="fx-bank-section" data-bank="pars">
+              <div class="fx-bank-title">
+                <span class="fx-bank-icon">💡</span>
+                <span>PARs &amp; Ambient Dimmer Pulsing</span>
+                <span class="fx-bank-sub">Breathing, chases, and organic candlelight</span>
+              </div>
+              <div class="fx-cards-grid">
+                <div class="fx-card" data-wave="dimmer_pulse" data-type="pars" style="--fx-hue:#3fb950">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">💓</span>
+                    <span class="fx-wave-name">Breathing Pulse</span>
+                  </div>
+                  <div class="fx-card-desc">Smooth sinusoidal swell from dim glow to full intensity</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Sinusoidal</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="dimmer_chase" data-type="pars" style="--fx-hue:#58a6ff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">➡️</span>
+                    <span class="fx-wave-name">Stage Cell Chase</span>
+                  </div>
+                  <div class="fx-card-desc">Sequential left-to-right dimming ripple across all PARs</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Wave Ripple</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="candle" data-type="pars" style="--fx-hue:#d29922">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🕯️</span>
+                    <span class="fx-wave-name">Candlelight Flicker</span>
+                  </div>
+                  <div class="fx-card-desc">Multi-frequency organic flicker for communion and reflective prayer</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Communion</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="heartbeat" data-type="pars" style="--fx-hue:#f85149">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">❤️</span>
+                    <span class="fx-wave-name">Heartbeat Lub-Dub</span>
+                  </div>
+                  <div class="fx-card-desc">Authentic dual-beat worship pulse with calm resting pause</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Dual Beat</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="sparkler" data-type="pars" style="--fx-hue:#f0f6fc">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌟</span>
+                    <span class="fx-wave-name">Starlight Sparkler</span>
+                  </div>
+                  <div class="fx-card-desc">Individual fixtures shimmer &amp; twinkle like sanctuary stars</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Twinkle</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="square_chase" data-type="pars" style="--fx-hue:#00f3ff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">⏹️</span>
+                    <span class="fx-wave-name">Hard Square Chase</span>
+                  </div>
+                  <div class="fx-card-desc">Sharp rhythmic block step chase with instant on/off snap</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Hard Step</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="ramp_up_snap" data-type="pars" style="--fx-hue:#ffaa00">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">📈</span>
+                    <span class="fx-wave-name">Ramp-Up Tension Snap</span>
+                  </div>
+                  <div class="fx-card-desc">Exponential swell to 100% peak followed by dead snap</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Build &amp; Drop</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- BANK 4: COBs & STROBES -->
+            <div class="fx-bank-section" data-bank="strobes">
+              <div class="fx-bank-title">
+                <span class="fx-bank-icon">⚡</span>
+                <span>COBs, Strobes &amp; Blinder Accents</span>
+                <span class="fx-bank-sub">Impact hits, strobe flashes, and audience accents</span>
+              </div>
+              <div class="fx-cards-grid">
+                <div class="fx-card" data-wave="blinder_hit" data-type="strobes" style="--fx-hue:#f85149">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">💥</span>
+                    <span class="fx-wave-name">Blinder Impact Hit</span>
+                  </div>
+                  <div class="fx-card-desc">Instant 100% blast on the downbeat with smooth exponential decay</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Drum Impact</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="strobe_pulse" data-type="strobes" style="--fx-hue:#fff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">⚡</span>
+                    <span class="fx-wave-name">Strobe Flash Wave</span>
+                  </div>
+                  <div class="fx-card-desc">High-speed rhythmic strobe bursts synchronized to song tempo</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">High Energy</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="lightning_storm" data-type="strobes" style="--fx-hue:#a5d6ff">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌩️</span>
+                    <span class="fx-wave-name">Electric Lightning Storm</span>
+                  </div>
+                  <div class="fx-card-desc">Dramatic multi-burst electric ice-blue thunder flashes</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">StormFX</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+
+                <div class="fx-card" data-wave="blinder_ripple" data-type="strobes" style="--fx-hue:#d29922">
+                  <div class="fx-card-header">
+                    <span class="fx-wave-icon">🌋</span>
+                    <span class="fx-wave-name">Audience Blinder Ripple</span>
+                  </div>
+                  <div class="fx-card-desc">Cascading warm COB wave sweeping across stage blinders</div>
+                  <div class="fx-card-footer">
+                    <span class="fx-tag">Crowd Wave</span>
+                    <span class="fx-apply-btn">Trigger</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Live Busking Control Faders Dock -->
+          <div class="fx-busking-faders-dock">
+            <!-- 1. FX Speed BPM Fader + Tap Tempo -->
+            <div class="fx-fader-col">
+              <div class="fx-fader-header">
+                <span class="fx-fader-title">FX Speed</span>
+                <span id="fxBpmValDisplay" class="fx-fader-val">60 BPM</span>
+              </div>
+              <div class="fx-tap-tempo-row">
+                <button type="button" id="btnTapTempo" class="tap-tempo-btn" title="Click or tap rhythmically on beat to sync FX speed">
+                  <span class="tap-icon">🥁</span>
+                  <span class="tap-text">TAP TEMPO</span>
+                </button>
+                <div class="bpm-snap-group">
+                  <button type="button" class="bpm-snap-btn" data-bpm="50">50</button>
+                  <button type="button" class="bpm-snap-btn active" data-bpm="75">75</button>
+                  <button type="button" class="bpm-snap-btn" data-bpm="120">120</button>
+                  <button type="button" class="bpm-snap-btn" data-bpm="140">140</button>
+                </div>
+              </div>
+              <input type="range" id="fxLiveSpeedSlider" min="5" max="200" value="60" class="fx-range-slider fx-speed-slider">
+            </div>
+
+            <!-- 2. FX Size / Amplitude Fader -->
+            <div class="fx-fader-col">
+              <div class="fx-fader-header">
+                <span class="fx-fader-title">FX Size / Amplitude</span>
+                <span id="fxSizeValDisplay" class="fx-fader-val">50%</span>
+              </div>
+              <div class="fx-size-sub">Motion sweep radius / Color depth</div>
+              <input type="range" id="fxLiveSizeSlider" min="5" max="100" value="50" class="fx-range-slider fx-size-slider">
+              <div class="fx-slider-notches">
+                <span>Tight 10%</span>
+                <span>Normal 50%</span>
+                <span>Wide 100%</span>
+              </div>
+            </div>
+
+            <!-- 3. Phase Spread Fader -->
+            <div class="fx-fader-col">
+              <div class="fx-fader-header">
+                <span class="fx-fader-title">Phase / Offset Spread</span>
+                <span id="fxPhaseValDisplay" class="fx-fader-val">90°</span>
+              </div>
+              <div class="fx-size-sub">0° = In Sync · 90° = Cascade · 180° = Mirror</div>
+              <input type="range" id="fxLivePhaseSlider" min="0" max="360" value="90" class="fx-range-slider fx-phase-slider">
+              <div class="fx-slider-notches">
+                <span>0° Sync</span>
+                <span>90° Wave</span>
+                <span>180° Mirror</span>
+                <span>360° Flow</span>
+              </div>
+            </div>
+
+            <!-- 4. Speed Multipliers -->
+            <div class="fx-fader-col fx-mult-col">
+              <span class="fx-fader-title" style="margin-bottom:8px">Speed Multiplier</span>
+              <div class="fx-multiplier-group">
+                <button type="button" class="fx-mult-btn" data-mult="0.5">0.5x (Half)</button>
+                <button type="button" class="fx-mult-btn active" data-mult="1.0">1.0x (Normal)</button>
+                <button type="button" class="fx-mult-btn" data-mult="2.0">2.0x (Double)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dedicated Fixture Studio Workspace Tab -->
+      <div id="paneStudio" class="tab-pane">
+        <div class="studio-workspace-container">
+          <!-- Left Column: Quick Fixture & Group Browser -->
+          <div class="studio-sidebar">
+            <div class="studio-sidebar-header">
+              <span class="section-label" style="margin:0">Fixtures &amp; Groups</span>
+              <span id="studioSelCountBadge" class="selected-count-pill">0 Selected</span>
+            </div>
+            <div class="studio-sel-actions">
+              <button id="studioSelAllBtn" class="sel-action-btn">All</button>
+              <button id="studioSelInvertBtn" class="sel-action-btn">Invert</button>
+              <button id="studioSelClearBtn" class="sel-action-btn">Clear</button>
+            </div>
+            <div class="section-label" style="margin:10px 0 6px">Quick Groups</div>
+            <div id="studioGroupList" class="studio-group-chips"></div>
+            <div class="section-label" style="margin:14px 0 6px">Patched Fixtures</div>
+            <div id="studioFixtureList" class="studio-fixture-chips"></div>
+          </div>
+
+          <!-- Center Column: Live Fixture Inspector Matrix -->
+          <div class="studio-main-matrix">
+            <div class="studio-matrix-header">
+              <div>
+                <span style="font-weight:800; font-size:1.05rem; color:var(--text-primary)">💡 Stage Fixture Inspector Matrix</span>
+                <span style="font-size:0.75rem; color:var(--text-muted); margin-left:8px">Real-time dimmer levels, RGB output swatches, and coordinates</span>
+              </div>
+              <div style="display:flex; gap:8px">
+                <button type="button" id="btnStudioLocateAll" class="btn-sm-action" style="color:var(--accent-yellow); border-color:rgba(210,153,34,0.4)">✨ Locate Selected</button>
+                <button type="button" id="btnStudioClearOverrides" class="btn-sm-action" style="color:var(--accent-red); border-color:rgba(248,81,73,0.4)">🧹 Clear Manual</button>
+              </div>
+            </div>
+            <div id="studioMatrixGrid" class="studio-matrix-grid"></div>
+          </div>
+
+          <!-- Right Column: Precision Touch Controls -->
+          <div class="studio-workbench">
+            <div class="studio-workbench-tabs">
+              <button type="button" class="studio-tab-btn active" data-studio-subtab="color">🎨 Color &amp; CCT</button>
+              <button type="button" class="studio-tab-btn" data-studio-subtab="pos">🎯 Pan / Tilt</button>
+              <button type="button" class="studio-tab-btn" data-studio-subtab="beam">💡 Beam &amp; Optics</button>
+            </div>
+
+            <!-- Subtab 1: Color & CCT White Balance -->
+            <div class="studio-subpane active" id="studioSubpaneColor">
+              <div class="color-wheel-wrap" style="margin-top:10px">
+                <canvas id="studioColorWheel" width="220" height="220"></canvas>
+              </div>
+              <div class="color-sliders" id="studioColorSliders">
+                <div class="color-slider-row"><label style="color:#f85149">R</label><input type="range" id="studioSlR" min="0" max="255" value="0"><span id="studioVR">0</span></div>
+                <div class="color-slider-row"><label style="color:#3fb950">G</label><input type="range" id="studioSlG" min="0" max="255" value="0"><span id="studioVG">0</span></div>
+                <div class="color-slider-row"><label style="color:#58a6ff">B</label><input type="range" id="studioSlB" min="0" max="255" value="0"><span id="studioVB">0</span></div>
+                <div class="color-slider-row"><label style="color:#f0f6fc">W</label><input type="range" id="studioSlW" min="0" max="255" value="0"><span id="studioVW">0</span></div>
+                <div class="color-slider-row"><label style="color:#d29922" title="Warm White 3200K">WW</label><input type="range" id="studioSlWW" min="0" max="255" value="0"><span id="studioVWW">0</span></div>
+                <div class="color-slider-row"><label style="color:#a5d6ff" title="Cool White 5600K">CW</label><input type="range" id="studioSlCW" min="0" max="255" value="0"><span id="studioVCW">0</span></div>
+              </div>
+              <div style="display:flex; gap:6px; margin:10px 0">
+                <button type="button" class="btn-sm-action" id="studioBtnWarm" style="flex:1; font-size:0.75rem; color:#d29922; border-color:rgba(210,153,34,0.3)">🟡 Warm (3200K)</button>
+                <button type="button" class="btn-sm-action" id="studioBtnBoth" style="flex:1; font-size:0.75rem; color:#fff; border-color:rgba(255,255,255,0.3)">✨ Full White</button>
+                <button type="button" class="btn-sm-action" id="studioBtnCool" style="flex:1; font-size:0.75rem; color:#58a6ff; border-color:rgba(88,166,255,0.3)">⚪ Cool (5600K)</button>
+              </div>
+              <div class="section-label">Church Color Swatches</div>
+              <div id="studioPaletteGrid" class="palette-grid"></div>
+            </div>
+
+            <!-- Subtab 2: Pan / Tilt Pad -->
+            <div class="studio-subpane" id="studioSubpanePos" style="display:none">
+              <div id="studioXyPad" class="xy-pad" style="margin-top:10px">
+                <div id="studioXyCursor" class="xy-cursor"></div>
+              </div>
+              <div class="xy-readout">
+                <span>Pan: <span id="studioPanVal">32768</span></span>
+                <span>Tilt: <span id="studioTiltVal">32768</span></span>
+              </div>
+              <div class="section-label">Position Presets</div>
+              <div class="palette-grid" id="studioPosPresets">
+                <button type="button" class="pos-btn" data-pos="center">🎯 Center Altar</button>
+                <button type="button" class="pos-btn" data-pos="fan_wide">📐 Wide Fan</button>
+                <button type="button" class="pos-btn" data-pos="sky">⬆️ Sky Beams</button>
+                <button type="button" class="pos-btn" data-pos="crowd">👥 Audience</button>
+                <button type="button" class="pos-btn" data-pos="cross">✝️ Cross Focus</button>
+                <button type="button" class="pos-btn" data-pos="straight_down">⬇️ Down Wash</button>
+              </div>
+            </div>
+
+            <!-- Subtab 3: Beam, Dimmer & Optics -->
+            <div class="studio-subpane" id="studioSubpaneBeam" style="display:none">
+              <div class="section-label" style="margin-top:10px">Dimmer &amp; Shutter</div>
+              <div class="color-slider-row"><label>DIM</label><input type="range" id="studioSlDimmer" min="0" max="255" value="255"><span id="studioVDimmer">255</span></div>
+              <div class="color-slider-row"><label>SHT</label><input type="range" id="studioSlShutter" min="0" max="255" value="255"><span id="studioVShutter">255</span></div>
+              <div class="form-row-compact" style="margin-top:10px">
+                <label>Gobo Pattern</label>
+                <select id="studioGoboSelect" class="form-select">
+                  <option value="0">Open / Clear</option>
+                  <option value="15">Gobo 1 (Dots)</option>
+                  <option value="30">Gobo 2 (Stars)</option>
+                  <option value="45">Gobo 3 (Lines)</option>
+                  <option value="60">Gobo 4 (Triangle)</option>
+                  <option value="80">Gobo 5 (Radial)</option>
+                  <option value="120">Gobo Shake</option>
+                </select>
+              </div>
+              <div class="form-row-compact" style="margin-top:10px">
+                <label>3-Facet Prism</label>
+                <button id="studioPrismBtn" class="toggle-btn">Prism OFF</button>
+              </div>
+            </div>
+
+            <!-- Studio Action Footer -->
+            <div class="studio-action-footer">
+              <button type="button" id="btnStudioRecordScene" class="btn-primary" style="flex:1; background:linear-gradient(135deg, #238636, #2ea043); border:none; font-weight:700">🔴 Record Scene</button>
+              <button type="button" id="btnStudioRecordSwitch" class="btn-primary" style="flex:1; background:linear-gradient(135deg, #8957e5, #bc8cff); border:none; font-weight:700">⚡ Record Switch</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pages & Groups Full Management Tab -->
+      <div id="paneGroups" class="tab-pane">
+        <div class="full-mgmt-container">
+          <!-- Top Summary Bar -->
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; flex-wrap:wrap; gap:12px; border-bottom:1px solid var(--border-primary); padding-bottom:12px">
+            <div>
+              <span style="font-weight:800; font-size:1.15rem; color:var(--text-primary)">📑 Pages &amp; 👥 Groups Center</span>
+              <span id="mgmtSummaryCount" style="font-size:0.75rem; color:var(--text-muted); margin-left:10px">Organize lights, control groups, and assign fixtures to pages</span>
+            </div>
+            <div style="display:flex; gap:8px">
+              <button type="button" id="btnFullNewGroup" class="btn-primary" style="padding:6px 14px; font-size:0.8rem">+ New Group</button>
+              <button type="button" id="btnFullNewPage" class="btn-sm-action" style="padding:6px 14px; font-size:0.8rem; color:var(--accent-blue); border-color:var(--accent-blue)">+ New Page</button>
+            </div>
+          </div>
+
+          <!-- Section 1: Groups Grid -->
+          <div class="full-mgmt-section">
+            <div class="section-label" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+              <span>👥 Fixture Groups (Live Controls &amp; Member Assignment)</span>
+              <span style="font-size:0.72rem; color:var(--text-muted); text-transform:none">Check boxes to add or remove fixtures from any group</span>
+            </div>
+            <div id="fullGroupsGrid" class="full-groups-grid"></div>
+          </div>
+
+          <!-- Section 2: Playback Pages Grid -->
+          <div class="full-mgmt-section" style="margin-top:24px">
+            <div class="section-label" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+              <span>📑 Playback Pages (Bank &amp; Scene Organization)</span>
+              <span style="font-size:0.72rem; color:var(--text-muted); text-transform:none">Check boxes to assign fixtures to each playback page</span>
+            </div>
+            <div id="fullPagesGrid" class="full-pages-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Stage Visualizer Tab -->
+      <div id="paneVisualizer3d" class="tab-pane">
+        <div class="stage3d-wrapper">
+          <div class="stage3d-toolbar">
+            <div class="stage3d-toolbar-left">
+              <span class="stage3d-title">🌐 3D Stage Visualizer</span>
+              <div class="stage3d-cam-group">
+                <button type="button" class="stage3d-btn active" id="btnCamFOH" title="Front of House view">🎥 Audience</button>
+                <button type="button" class="stage3d-btn" id="btnCamTop" title="Overhead bird's eye view">📐 Top-Down</button>
+                <button type="button" class="stage3d-btn" id="btnCamLeft" title="Stage Left wing view">🎭 Stage Left</button>
+                <button type="button" class="stage3d-btn" id="btnCamRight" title="Stage Right wing view">🎭 Stage Right</button>
+              </div>
+            </div>
+            <div class="stage3d-toolbar-right">
+              <button type="button" class="stage3d-btn active" id="btnWorkLights" title="Toggle Stage Worklights (House Lights)">💡 Worklights</button>
+              <button type="button" class="stage3d-btn" id="btnDemoBeams" title="Test all beams in demo mode" style="color:var(--accent-yellow); border-color:rgba(210,153,34,0.4)">✨ Test Beams</button>
+              <button type="button" class="stage3d-btn active" id="btnToggleLabels" title="Toggle Fixture Channel Labels">🏷️ Labels</button>
+              <label class="stage3d-ctrl-label">
+                <span>Haze</span>
+                <input type="range" id="stage3dHazeSlider" min="0" max="100" value="40" class="stage3d-slider">
+              </label>
+              <button type="button" class="stage3d-btn" id="btnToggleGrid" title="Toggle Stage Ground Grid">Grid</button>
+              <button type="button" class="stage3d-btn" id="btnToggleWideView" title="Expand 3D stage across full width (Hide/Show side panels)">⛶ Wide View</button>
+              <button type="button" class="stage3d-btn" id="btnStage3dFullscreen" title="Toggle Monitor Fullscreen">🖥️ Fullscreen</button>
+            </div>
+          </div>
+          <div id="stage3dViewport" class="stage3d-viewport"></div>
+        </div>
+      </div>
+
+      <!-- Fixtures Tab -->
+      <div id="paneFixtures" class="tab-pane">
+        <div class="fixture-header">
+          <div class="section-label">Active Fixture Patch</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button id="openUniversalLibBtn" class="btn-primary" style="background: linear-gradient(135deg, #1f6feb, #238636); border:none; font-weight:700" title="Browse and patch from Radiance Open-Standard Fixture Database">🌐 Fixture Database</button>
+            <button id="openPatchModal" class="btn-primary">+ Patch Fixture</button>
+            <button id="openProfileModal" class="btn-primary">+ Create Custom Profile</button>
+            <button id="btnClearPatch" class="btn-danger" style="padding:6px 14px; font-size:0.8rem">Clear Entire Patch</button>
+          </div>
+        </div>
+        <div id="patchTable"></div>
+
+        <!-- Fixture Profile Library & Search Explorer -->
+        <div class="profile-library-container">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px">
+            <div>
+              <span style="font-weight:700; font-size:0.95rem; color:var(--text-primary)">📚 Fixture Profile Library</span>
+              <span id="profileLibraryCount" style="font-size:0.75rem; color:var(--text-muted); margin-left:8px"></span>
+            </div>
+            <button type="button" id="btnQuickOpenUniversal" class="btn-sm-action" style="color:var(--accent-blue); border-color:var(--accent-blue); font-weight:700">🌐 Open Fixture Database (2,900+ Models)</button>
+          </div>
+
+          <div class="profile-search-bar-row">
+            <input type="text" id="profileSearchInput" class="profile-search-input" placeholder="🔍 Search profiles by model name, manufacturer, type, or channels (e.g. Sharpy, COB PAR, Blinder, Fog, Laser)...">
+          </div>
+
+          <div id="profileCatPills" class="profile-cat-pills">
+            <button class="cat-pill-btn active" data-cat="ALL">All (44)</button>
+            <button class="cat-pill-btn" data-cat="PAR & Wash">PAR & Wash (18)</button>
+            <button class="cat-pill-btn" data-cat="Moving Head">Moving Head (10)</button>
+            <button class="cat-pill-btn" data-cat="Generic & Dimmer">Generic & Dimmer (6)</button>
+            <button class="cat-pill-btn" data-cat="Strobe & Effects">Strobe & Effects (5)</button>
+            <button class="cat-pill-btn" data-cat="Atmospheric">Atmospheric (4)</button>
+          </div>
+
+          <div id="profileLibraryGrid" class="profile-grid"></div>
+        </div>
+      </div>
+
+      <!-- DMX Monitor Tab -->
+      <div id="paneDmx" class="tab-pane">
+        <div class="section-label">DMX Channel Tester &amp; Hardware Diagnostics</div>
+        <div class="channel-tester-box" style="background:var(--bg-secondary); border:1px solid var(--border-primary); border-radius:10px; padding:14px 18px; margin-bottom:16px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px">
+            <div>
+              <span style="font-weight:700; font-size:0.9rem; color:var(--text-primary)">⚡ Direct DMX Channel Fader</span>
+              <span style="font-size:0.75rem; color:var(--text-muted); margin-left:8px">(Test any physical channel directly)</span>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap">
+              <button id="openInterfaceModalDmxBtn" class="btn-sm-action" style="padding:5px 12px; font-size:0.78rem; color:var(--accent-cyan); border-color:rgba(86,212,221,0.4); font-weight:700" title="Configure DMX Output Network &amp; USB Hardware">🔌 Output Setup</button>
+              <button id="btnAllDmxFull" class="btn-primary" style="padding:5px 14px; font-size:0.78rem; background:linear-gradient(135deg, #d29922, #ea580c); border:none; color:white; font-weight:700">⚡ Test Entire Rig (All 100%)</button>
+              <button id="btnClearDirectDmx" class="btn-danger" style="padding:5px 14px; font-size:0.78rem">Release Test Overrides</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap">
+            <label style="font-size:0.8rem; color:var(--text-muted); font-weight:600">Channel:</label>
+            <input type="number" id="directDmxCh" min="1" max="512" value="1" class="form-input" style="width:75px; padding:5px 8px; font-family:monospace; font-weight:700">
+            <input type="range" id="directDmxSlider" min="0" max="255" value="0" style="flex:1; min-width:180px">
+            <span id="directDmxVal" style="font-family:monospace; font-weight:700; width:35px; color:var(--accent-blue); font-size:0.95rem">0</span>
+            <button id="btnDirectDmxFull" class="btn-primary" style="padding:5px 12px; font-size:0.78rem">100%</button>
+            <button id="btnDirectDmxZero" class="pos-btn" style="padding:5px 12px; font-size:0.78rem">0%</button>
+          </div>
+          <div style="font-size:0.73rem; color:var(--text-muted); margin-top:10px">
+            💡 <em>Click any channel cell in the grid below or type a channel number (1-512) and slide up to test what that channel controls on your light.</em>
+          </div>
+        </div>
+
+        <div class="kbd-shortcuts-bar" style="margin-bottom:12px">
+          <span>⌨️ <strong>Universe Grid Keyboard:</strong></span>
+          <span class="kbd-badge"><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd> Move Channel</span>
+          <span class="kbd-badge"><kbd>Space</kbd> Flash / Toggle 100%</span>
+          <span class="kbd-badge"><kbd>Enter</kbd> Full (255)</span>
+          <span class="kbd-badge"><kbd>+</kbd> / <kbd>-</kbd> Bump Level</span>
+          <span class="kbd-badge"><kbd>0</kbd> Zero</span>
+          <span class="kbd-badge"><kbd>Home</kbd> / <kbd>End</kbd> Ch 1 / 512</span>
+        </div>
+
+        <div class="section-label">DMX Universe Monitor — 512 Channels (Click or use Arrow keys)</div>
+        <div id="dmxGrid" class="dmx-grid"></div>
+
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL -->
+    <aside class="right-panel" id="rightPanel">
+      <div class="programmer-target-banner" id="progTargetBanner">
+        <span class="target-indicator-dot"></span>
+        <span id="progTargetText">No Fixtures Selected</span>
+      </div>
+
+      <!-- Programmer Segmented Mini-Tabs -->
+      <div class="programmer-tab-bar" id="programmerTabBar">
+        <button type="button" class="prog-tab-btn active" data-prog-tab="color">🎨 Color</button>
+        <button type="button" class="prog-tab-btn" data-prog-tab="position">🎯 Position</button>
+        <button type="button" class="prog-tab-btn" data-prog-tab="beam">💡 Beam</button>
+        <button type="button" class="prog-tab-btn" data-prog-tab="fx">✨ FX</button>
+        <button type="button" class="prog-tab-btn" data-prog-tab="all">📋 All</button>
+      </div>
+
+      <!-- Tab Pane 1: COLOR -->
+      <div class="prog-pane active" id="progPaneColor">
+        <div class="color-group-target-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+            <span class="section-label" style="margin:0">Target Group</span>
+            <span id="colorTargetStatus" style="font-size:0.7rem; color:var(--accent-blue); font-family:monospace; font-weight:700">All Fixtures</span>
+          </div>
+          <div id="colorGroupPills" class="color-group-pills"></div>
+        </div>
+
+        <div class="section-label" style="margin-top:10px">Color Wheel &amp; Sliders</div>
+        <div class="color-wheel-wrap">
+          <canvas id="colorWheel" width="220" height="220"></canvas>
+        </div>
+        <div class="color-sliders" id="colorSliders">
+          <div class="color-slider-row"><label style="color:#f85149">R</label><input type="range" id="slR" min="0" max="255" value="0"><span id="vR">0</span></div>
+          <div class="color-slider-row"><label style="color:#3fb950">G</label><input type="range" id="slG" min="0" max="255" value="0"><span id="vG">0</span></div>
+          <div class="color-slider-row"><label style="color:#58a6ff">B</label><input type="range" id="slB" min="0" max="255" value="0"><span id="vB">0</span></div>
+          <div class="color-slider-row"><label style="color:#f0f6fc">W</label><input type="range" id="slW" min="0" max="255" value="0"><span id="vW">0</span></div>
+          <div class="color-slider-row"><label style="color:#d29922" title="Warm White / Yellowish (3200K)">WW</label><input type="range" id="slWW" min="0" max="255" value="0"><span id="vWW">0</span></div>
+          <div class="color-slider-row"><label style="color:#a5d6ff" title="Cool White / Light White (5600K)">CW</label><input type="range" id="slCW" min="0" max="255" value="0"><span id="vCW">0</span></div>
+        </div>
+        <div style="display:flex; gap:4px; margin:8px 0 14px; flex-wrap:wrap">
+          <button type="button" class="btn-sm-action" id="btnColorCctWarm" style="flex:1; font-size:0.7rem; color:#d29922; border-color:rgba(210,153,34,0.3)" title="Warm Yellowish White">🟡 Warm WW</button>
+          <button type="button" class="btn-sm-action" id="btnColorCctBoth" style="flex:1; font-size:0.7rem; color:#f0f6fc; border-color:rgba(240,246,252,0.3)" title="Full Dual White (Both 100%)">✨ Both 100%</button>
+          <button type="button" class="btn-sm-action" id="btnColorCctCool" style="flex:1; font-size:0.7rem; color:#58a6ff; border-color:rgba(88,166,255,0.3)" title="Cool Light White">⚪ Cool CW</button>
+        </div>
+        <div class="section-label">Color Palettes</div>
+        <div id="colorPalettes" class="palette-grid"></div>
+      </div>
+
+      <!-- Tab Pane 2: POSITION -->
+      <div class="prog-pane" id="progPanePosition">
+        <div class="section-label" style="margin-top:0">Pan / Tilt Position</div>
+        <div id="xyPad" class="xy-pad">
+          <div id="xyCursor" class="xy-cursor"></div>
+        </div>
+        <div class="xy-readout">
+          <span>Pan: <span id="panVal">32768</span></span>
+          <span>Tilt: <span id="tiltVal">32768</span></span>
+        </div>
+        <div class="section-label">Position Presets</div>
+        <div id="positionPalettes" class="palette-grid"></div>
+      </div>
+
+      <!-- Tab Pane 3: BEAM & INTENSITY -->
+      <div class="prog-pane" id="progPaneBeam">
+        <div class="section-label" style="margin-top:0">Beam, Shutter &amp; Optics</div>
+        <div id="beamEmptyHint" style="font-size:0.75rem; color:var(--text-muted); text-align:center; padding:16px 8px; border:1px dashed var(--border-primary); border-radius:8px; margin-bottom:8px">
+          Select fixtures on the left to control direct dimmer, shutter, or moving head optics
+        </div>
+
+        <!-- PAR Direct Controls -->
+        <div id="parControls" class="type-controls-section" style="display:none">
+          <div class="section-label" style="margin-top:0">PAR Intensity &amp; White Balance</div>
+          <div class="color-slider-row"><label>DIM</label><input type="range" id="slParDimmer" min="0" max="255" value="255"><span id="vParDimmer">255</span></div>
+          
+          <div id="parDualWhiteSection">
+            <div class="color-slider-row"><label style="color:#d29922" title="Warm White / Yellowish (3200K)">WW</label><input type="range" id="slParWW" min="0" max="255" value="0"><span id="vParWW">0</span></div>
+            <div class="color-slider-row"><label style="color:#a5d6ff" title="Cool White / Light White (5600K)">CW</label><input type="range" id="slParCW" min="0" max="255" value="0"><span id="vParCW">0</span></div>
+            <div style="display:flex; gap:4px; margin:6px 0 10px; flex-wrap:wrap">
+              <button type="button" class="btn-sm-action" id="btnParCctWarm" style="flex:1; font-size:0.7rem; color:#d29922; border-color:rgba(210,153,34,0.3)" title="Warm Yellowish White (WW 100%, CW 0%)">🟡 Warm</button>
+              <button type="button" class="btn-sm-action" id="btnParCctBoth" style="flex:1; font-size:0.7rem; color:#f0f6fc; border-color:rgba(240,246,252,0.3)" title="Both 100% Full Dual White">✨ Both</button>
+              <button type="button" class="btn-sm-action" id="btnParCctCool" style="flex:1; font-size:0.7rem; color:#58a6ff; border-color:rgba(88,166,255,0.3)" title="Cool Light White (WW 0%, CW 100%)">⚪ Cool</button>
+            </div>
+          </div>
+
+          <div class="color-slider-row"><label>STR</label><input type="range" id="slParStrobe" min="0" max="255" value="0"><span id="vParStrobe">0</span></div>
+        </div>
+
+        <!-- Moving Head Direct Controls -->
+        <div id="moverControls" class="type-controls-section" style="display:none">
+          <div class="section-label" style="margin-top:0">Moving Head Controls</div>
+          <div class="color-slider-row"><label>DIM</label><input type="range" id="slMhDimmer" min="0" max="255" value="255"><span id="vMhDimmer">255</span></div>
+          <div class="color-slider-row"><label>SHT</label><input type="range" id="slMhShutter" min="0" max="255" value="255"><span id="vMhShutter">255</span></div>
+          <div class="form-row-compact">
+            <label>Gobo</label>
+            <select id="mhGoboSelect" class="form-select">
+              <option value="0">Open / Clear</option>
+              <option value="15">Gobo 1 (Dots)</option>
+              <option value="30">Gobo 2 (Stars)</option>
+              <option value="45">Gobo 3 (Lines)</option>
+              <option value="60">Gobo 4 (Triangle)</option>
+              <option value="80">Gobo 5 (Radial)</option>
+              <option value="120">Gobo Shake</option>
+              <option value="180">Gobo Scroll Fast</option>
+            </select>
+          </div>
+          <div class="form-row-compact">
+            <label>Prism</label>
+            <button id="mhPrismBtn" class="toggle-btn">Prism OFF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Pane 4: FX ENGINE -->
+      <div class="prog-pane" id="progPaneFX">
+        <div class="section-label" style="margin-top:0">FX Engine</div>
+        <div class="fx-controls">
+          <select id="fxWave" class="form-select">
+            <option value="off">Off</option>
+            <optgroup label="Intensity &amp; Dimmer (PARs, Blinders, Bars)">
+              <option value="dimmer_pulse">Dimmer Breathing Pulse</option>
+              <option value="dimmer_chase">Dimmer Cell Chase (1→2→3→4)</option>
+              <option value="heartbeat">Heartbeat Lub-Dub</option>
+              <option value="sparkler">Starlight Sparkler</option>
+              <option value="square_chase">Hard Square Chase</option>
+              <option value="ramp_up_snap">Ramp-Up Tension Snap</option>
+              <option value="candle">Candlelight Flicker</option>
+              <option value="blinder_hit">Blinder Impact Hit</option>
+              <option value="blinder_ripple">Audience Blinder Ripple</option>
+              <option value="strobe_pulse">Strobe Flash Wave</option>
+              <option value="lightning_storm">Electric Lightning Storm</option>
+            </optgroup>
+            <optgroup label="Color Effects (RGB / Wash)">
+              <option value="rainbow">RGB Rainbow Wave</option>
+              <option value="ocean">Ocean Blue &amp; Cyan</option>
+              <option value="fire">Sunset Fire &amp; Gold</option>
+              <option value="worship">Sanctuary Lavender</option>
+              <option value="holy_gold">Holy Glory Gold</option>
+              <option value="aurora">Aurora Borealis</option>
+              <option value="pastel_dream">Pastel Dream</option>
+              <option value="dual_color">Dual Color Alternator</option>
+              <option value="police_chase">Police Red &amp; Blue</option>
+              <option value="color_pop_chase">Spotlight Color Pop</option>
+              <option value="rgb_strobe_chase">RGB 3-Step Staccato</option>
+            </optgroup>
+            <optgroup label="Moving Head Pan / Tilt">
+              <option value="sine">Sine Wave (Tilt)</option>
+              <option value="circle">Circle (Pan + Tilt)</option>
+              <option value="lissajous">Lissajous Figure-8</option>
+              <option value="sweep">Horizontal Sweep (Pan)</option>
+              <option value="fly_in">Fly-In Stage Sweep</option>
+              <option value="can_can">Can-Can Kick</option>
+              <option value="tilt_saw">Waterfall Tilt Drop</option>
+              <option value="spiral">Orbital Spiral Vortex</option>
+              <option value="v_formation">Chevron V-Fan</option>
+              <option value="head_nod">Kick-Drum Head Nod</option>
+              <option value="ballyhoo">Ballyhoo Praise</option>
+            </optgroup>
+          </select>
+          <div class="color-slider-row"><label>SPD</label><input type="range" id="fxSpeed" min="5" max="120" value="30"><span id="fxSpeedV">30</span></div>
+          <div class="color-slider-row"><label>SIZ</label><input type="range" id="fxSize" min="0" max="100" value="50"><span id="fxSizeV">50</span></div>
+          <div class="color-slider-row"><label>PHS</label><input type="range" id="fxPhase" min="0" max="360" value="90"><span id="fxPhaseV">90</span></div>
+        </div>
+      </div>
+
+      <button id="clearProgBtn" class="btn-danger clear-programmer-btn" style="margin-top:14px">Clear Programmer</button>
+    </aside>
+  </div>
+
+  <!-- Patch Fixture Modal -->
+  <div id="patchModal" class="modal-overlay">
+    <div class="modal-box modal-box-xl">
+      <div class="modal-header" style="flex-wrap:wrap; gap:10px; margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--border-primary)">
+        <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap">
+          <h2 style="margin:0; font-size:1.05rem; display:flex; align-items:center; gap:8px">
+            <span>⚡ Patch Fixture</span>
+          </h2>
+          <div class="modal-tab-group" id="patchModalTabs">
+            <button type="button" class="modal-tab-btn active" id="tabBtnQuickProfiles" data-tab="quick">⭐ Quick Profiles (44)</button>
+            <button type="button" class="modal-tab-btn" id="tabBtnUniversalLib" data-tab="universal">🌐 Fixture Database <span class="badge-accent" id="patchModalLibBadge">26k+</span></button>
+          </div>
+        </div>
+        <button class="modal-close" data-close="patchModal">&times;</button>
+      </div>
+
+      <!-- TAB 1: Quick Profiles -->
+      <div id="patchTabQuick" class="patch-tab-content active">
+        <div class="modal-body" style="padding:0">
+          <label>Search Profile</label>
+          <input type="text" id="patchProfileSearch" class="form-input" placeholder="🔍 Type to filter profiles (e.g. Sharpy, 7ch, Beam, Flat Par)..." style="margin-bottom:6px">
+          <label>Select Profile</label>
+          <select id="patchProfile" class="form-select" size="5" style="height:120px; padding:4px; margin-bottom:8px"></select>
+          <div id="patchProfilePreview" class="profile-preview-box" style="display:none"></div>
+          <label style="margin-top:8px">Fixture Name</label>
+          <input type="text" id="patchName" class="form-input" placeholder="e.g. Par Front Left 1">
+          <label>Start Address (blank = auto-assign next free channel)</label>
+          <input type="number" id="patchAddr" class="form-input" min="1" max="512" placeholder="Auto">
+          <div id="patchAddrHint" style="font-size:0.75rem; margin-top:5px; min-height:16px"></div>
+        </div>
+        <div class="modal-footer" style="padding:14px 0 0; margin-top:14px; border-top:1px solid var(--border-primary)">
+          <button id="patchAddBtn" class="btn-primary" style="padding:8px 20px; font-weight:700">Add to Patch</button>
+        </div>
+      </div>
+
+      <!-- TAB 2: Open Fixture Database Browser -->
+      <div id="patchTabUniversal" class="patch-tab-content" style="display:none; flex-direction:column; flex:1; min-height:0; overflow:hidden">
+        <!-- Search & Filter Bar -->
+        <div class="universal-lib-searchbar">
+          <div class="lib-search-input-wrap">
+            <span class="lib-search-icon">🔍</span>
+            <input type="text" id="libSearchInput" class="form-input lib-search-input" placeholder="Search 26,000+ fixtures by model or brand (e.g. Sharpy, Rogue, Intimidator, Pointe, Cameo, ADJ)...">
+            <button type="button" id="libSearchClear" class="lib-search-clear" style="display:none">&times;</button>
+          </div>
+          <div class="lib-mfg-select-wrap">
+            <select id="libMfgSelect" class="form-select lib-mfg-select">
+              <option value="">🏢 All Manufacturers</option>
+            </select>
+          </div>
+          <div class="lib-count-status" id="libCountStatus" title="Radiance Fixture Database Engine Status">
+            <span class="lib-pulse-dot"></span>
+            <span id="libCountText">SQLite Fixture Database Ready</span>
+          </div>
+        </div>
+
+        <!-- Split View: Results List & Inspector -->
+        <div class="universal-lib-split">
+          <!-- Left Column: Search Results List -->
+          <div class="universal-lib-list-pane">
+            <div class="lib-list-header">
+              <span id="libResultSummary">Found fixtures:</span>
+              <span id="libResultCount" class="badge-count">0</span>
+            </div>
+            <div id="libResultsList" class="universal-lib-results-list">
+              <div class="lib-empty-state">
+                <div style="font-size:2rem; margin-bottom:8px">🌐</div>
+                <div style="font-weight:700; color:var(--text-primary); font-size:0.9rem">Radiance Open-Standard Fixture Database</div>
+                <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; line-height:1.4">Type any fixture name or pick a manufacturer above to instantly search through indexed hardware profiles.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Fixture Inspector & Patch Form -->
+          <div class="universal-lib-detail-pane" id="libDetailPane">
+            <div class="lib-detail-placeholder" id="libDetailPlaceholder">
+              <div style="font-size:2.2rem; margin-bottom:8px">👈</div>
+              <div style="font-weight:700; color:var(--text-secondary); font-size:0.9rem">Select a Fixture to Inspect &amp; Patch</div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:6px; max-width:280px; line-height:1.4">Pick any fixture from the left results to view real DMX modes, inspect channel footprints, and patch into your rig.</div>
+            </div>
+
+            <div class="lib-detail-content" id="libDetailContent" style="display:none">
+              <!-- Header -->
+              <div class="lib-detail-header">
+                <div>
+                  <div class="lib-detail-mfg" id="libDetailMfg">Manufacturer</div>
+                  <h3 class="lib-detail-title" id="libDetailModel">Fixture Model</h3>
+                </div>
+                <span class="lib-type-badge" id="libDetailCategory">Moving Head</span>
+              </div>
+
+              <!-- Mode Selection -->
+              <div class="lib-mode-section">
+                <label class="lib-field-label">DMX Mode</label>
+                <select id="libModeSelect" class="form-select lib-mode-select"></select>
+              </div>
+
+              <!-- Channel Map Grid -->
+              <div class="lib-channels-section">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px">
+                  <label class="lib-field-label" style="margin:0">Channel Footprint (<span id="libChannelCount">0</span> channels)</label>
+                  <span id="libModeFootprintBadge" class="lib-footprint-badge">16 CH</span>
+                </div>
+                <div id="libChannelList" class="lib-channel-grid"></div>
+              </div>
+
+              <!-- Patch Controls -->
+              <div class="lib-patch-form">
+                <div class="lib-patch-form-grid">
+                  <div style="grid-column: span 2">
+                    <label class="lib-field-label">Fixture Name / Label</label>
+                    <input type="text" id="libPatchName" class="form-input" placeholder="e.g. Rogue R2 Wash 1">
+                  </div>
+                  <div>
+                    <label class="lib-field-label">Quantity</label>
+                    <input type="number" id="libPatchQty" class="form-input" min="1" max="16" value="1" title="Patch multiple fixtures sequentially">
+                  </div>
+                  <div>
+                    <label class="lib-field-label">Start DMX Address</label>
+                    <input type="number" id="libPatchAddr" class="form-input" min="1" max="512" placeholder="Auto">
+                  </div>
+                </div>
+
+                <div id="libPatchAddrHint" class="lib-addr-hint"></div>
+
+                <div class="lib-patch-actions">
+                  <button type="button" id="btnLibImportOnly" class="btn-sm-action" style="padding:8px 14px; font-weight:600" title="Add to profile library without adding to patch">📥 Import Profile Only</button>
+                  <button type="button" id="btnLibImportAndPatch" class="btn-primary" style="padding:8px 22px; font-weight:700; background:linear-gradient(135deg, #1f6feb, #238636); border:none">🚀 Import &amp; Patch to Rig</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Fixture Modal -->
+  <div id="editFixtureModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="editFixtureModalTitle">✏️ Edit Fixture</h2>
+        <button class="modal-close" data-close="editFixtureModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="editFixId">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+          <span style="font-size:0.8rem; color:var(--text-muted); font-weight:600">Fixture ID:</span>
+          <span id="editFixIdBadge" style="font-family:monospace; font-size:0.75rem; color:var(--accent-blue); background:var(--bg-surface); padding:3px 10px; border-radius:4px; border:1px solid #30363d"></span>
+        </div>
+        <label>Fixture Name</label>
+        <input type="text" id="editFixName" class="form-input" placeholder="e.g. Par Front Left 1" style="margin-bottom:12px">
+        
+        <label>Search / Change Profile</label>
+        <input type="text" id="editFixProfileSearch" class="form-input" placeholder="🔍 Type to filter profiles (e.g. Sharpy, Flat Par, 4ch)..." style="margin-bottom:6px">
+        <select id="editFixProfile" class="form-select" size="5" style="height:120px; padding:4px; margin-bottom:8px"></select>
+        <div id="editFixProfilePreview" class="profile-preview-box" style="display:none; margin-bottom:12px"></div>
+
+        <label style="margin-top:6px">Start Address (1–512)</label>
+        <input type="number" id="editFixAddr" class="form-input" min="1" max="512" placeholder="e.g. 1">
+        <div id="editFixAddrHint" style="font-size:0.75rem; margin-top:6px; min-height:18px"></div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center">
+        <button id="btnEditFixLocate" class="btn-sm-action" type="button" style="padding:6px 14px; font-weight:700; color:var(--accent-yellow); border-color:rgba(210,153,34,0.4)">💡 Flash / Locate</button>
+        <div style="display:flex; gap:8px">
+          <button id="btnDeleteFixtureFromModal" class="btn-danger" type="button">🗑️ Delete</button>
+          <button id="btnSaveFixtureChanges" class="btn-primary" type="button" style="font-weight:700">Save Changes</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Profile Builder Modal -->
+  <div id="profileModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Create Fixture Profile</h2>
+        <button class="modal-close" data-close="profileModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Profile ID</label>
+        <input type="text" id="profId" class="form-input" placeholder="e.g. BEAM_230_14CH">
+        <label>Model Name</label>
+        <input type="text" id="profName" class="form-input" placeholder="e.g. Beam 230W">
+        <label>Channel Count (1–32)</label>
+        <input type="number" id="profChCount" class="form-input" min="1" max="32" value="1">
+        <div id="profChannelRows"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="profSaveBtn" class="btn-primary">Save Profile</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Page Modal -->
+  <div id="pageModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>Create Custom Page</h2>
+        <button class="modal-close" data-close="pageModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Page ID</label>
+        <input type="text" id="pageIdInput" class="form-input" placeholder="e.g. BALCONY_WASH">
+        <label>Display Label</label>
+        <input type="text" id="pageLabelInput" class="form-input" placeholder="e.g. Balcony Wash">
+        <label>Filter Fixtures (optional — leave empty to show all)</label>
+        <div id="pageFixtureCheckboxes" class="page-fixture-checklist"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="pageSaveBtn" class="btn-primary">Create Page</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Existing Page Modal -->
+  <div id="editPageModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙️ Manage Page Fixtures &amp; Settings</h2>
+        <button class="modal-close" data-close="editPageModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <label>Select Page to Edit</label>
+        <select id="editPageSelect" class="form-select" style="margin-bottom:12px"></select>
+        
+        <label>Display Label</label>
+        <input type="text" id="editPageLabelInput" class="form-input" placeholder="Page Name">
+        
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:12px 0 6px">
+          <label style="margin:0">Assigned Fixtures</label>
+          <div style="display:flex; gap:6px">
+            <button id="btnEditPageSelectAll" class="sel-action-btn" type="button" style="padding:2px 8px; font-size:0.7rem">Select All</button>
+            <button id="btnEditPageDeselectAll" class="sel-action-btn" type="button" style="padding:2px 8px; font-size:0.7rem">Deselect All</button>
+          </div>
+        </div>
+        <div id="editPageFixtureCheckboxes" class="page-fixture-checklist"></div>
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:6px">
+          💡 Checked fixtures will appear on this page's left sidebar and will be targeted by page cues.
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between">
+        <button id="btnDeletePage" class="btn-danger" type="button">🗑️ Delete Page</button>
+        <button id="btnSavePageChanges" class="btn-primary" type="button">Save Page Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fixture Group Modal (Create / Edit) -->
+  <div id="groupModal" class="modal-overlay">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="groupModalTitle">📁 Fixture Group</h2>
+        <button class="modal-close" data-close="groupModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="groupModalId" value="">
+
+        <label>Group Name</label>
+        <input type="text" id="groupModalName" class="form-input" placeholder="e.g. Front Wash, Color PARs, Backlights">
+
+        <label style="margin-top:10px">Accent Color</label>
+        <div style="display:flex; gap:8px; align-items:center">
+          <input type="color" id="groupModalColor" value="#58a6ff" style="width:36px; height:32px; border:1px solid var(--border-primary); border-radius:6px; background:none; cursor:pointer">
+          <span style="font-size:0.75rem; color:var(--text-muted)">Tag color for group identification</span>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin:14px 0 6px">
+          <label style="margin:0">Group Member Fixtures</label>
+          <div style="display:flex; gap:6px">
+            <button id="btnGroupSelectAll" class="sel-action-btn" type="button" style="padding:2px 8px; font-size:0.7rem">Select All</button>
+            <button id="btnGroupDeselectAll" class="sel-action-btn" type="button" style="padding:2px 8px; font-size:0.7rem">Deselect All</button>
+          </div>
+        </div>
+        <div id="groupFixtureCheckboxes" class="page-fixture-checklist"></div>
+        <div style="font-size:0.72rem; color:var(--text-muted); margin-top:6px">
+          💡 Clicking a group selects all member fixtures in the programmer for simultaneous control.
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between">
+        <button id="btnDeleteGroup" class="btn-danger" type="button" style="display:none">🗑️ Delete Group</button>
+        <button id="btnSaveGroup" class="btn-primary" type="button" style="margin-left:auto">Save Group</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Record Scene / Switch Modal -->
+  <div id="recordSceneModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:520px">
+      <div class="modal-header">
+        <h2 id="recModalTitle">🔴 Record Cue (Scene / Switch)</h2>
+        <button class="modal-close" data-close="recordSceneModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px">
+          <div>
+            <label>Target Page</label>
+            <select id="recPageSelect" class="form-select"></select>
+          </div>
+          <div>
+            <label>Cue Type</label>
+            <select id="recTypeSelect" class="form-select">
+              <option value="scene">Scene (Mutually Exclusive)</option>
+              <option value="switch">Switch (Additive Toggle)</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Cue Label / Name</label>
+        <input type="text" id="recNameInput" class="form-input" placeholder="e.g. Blinder Full, Worship Amber, Solo Red">
+
+        <div id="recFadeRow" style="margin-top:10px">
+          <label>Fade Time (Seconds)</label>
+          <input type="number" id="recFadeInput" class="form-input" min="0" max="60" step="0.5" value="1.5">
+        </div>
+
+        <div style="margin-top:10px">
+          <label>Button Color Accent</label>
+          <div style="display:flex; align-items:center; gap:8px">
+            <input type="color" id="recColorInput" value="#58a6ff" style="width:40px; height:32px; padding:0; border:none; border-radius:6px; cursor:pointer; background:none">
+            <div id="recColorSwatches" style="display:flex; gap:6px; flex-wrap:wrap">
+              <span class="rec-swatch" data-color="#58a6ff" style="background:#58a6ff" title="Blue"></span>
+              <span class="rec-swatch" data-color="#d29922" style="background:#d29922" title="Gold/Warm"></span>
+              <span class="rec-swatch" data-color="#bc8cff" style="background:#bc8cff" title="Purple"></span>
+              <span class="rec-swatch" data-color="#f85149" style="background:#f85149" title="Red"></span>
+              <span class="rec-swatch" data-color="#3fb950" style="background:#3fb950" title="Green"></span>
+              <span class="rec-swatch" data-color="#56d4dd" style="background:#56d4dd" title="Cyan"></span>
+              <span class="rec-swatch" data-color="#f0883e" style="background:#f0883e" title="Amber"></span>
+              <span class="rec-swatch" data-color="#f0f6fc" style="background:#f0f6fc" title="White"></span>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <label>Capture Scope</label>
+          <select id="recScopeSelect" class="form-select">
+            <option value="all_active">Active Page Fixtures (Current Output)</option>
+            <option value="programmer_only">Programmer Changed Levels Only</option>
+            <option value="all_patched">All Patched Universe Fixtures</option>
+          </select>
+        </div>
+
+        <div style="margin-top:12px">
+          <label>Captured Fixture Preview</label>
+          <div id="recSummaryPreview" class="rec-preview-box">Loading live look...</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btnSaveRecordedCue" class="btn-primary" style="width:100%; padding:10px; font-weight:700">💾 Record to Console</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pro Scene / Switch Editor Modal -->
+  <div id="editSceneModal" class="modal-overlay">
+    <div class="modal-box modal-box-lg" style="max-width:680px">
+      <div class="modal-header" style="border-bottom:1px solid var(--border-primary); padding-bottom:10px">
+        <div>
+          <h2 id="editCueModalTitle" style="margin:0; font-size:1.1rem">✏️ Pro Scene Editor</h2>
+          <span style="font-size:0.75rem; color:var(--text-muted)">Configure cue properties, affected fixture levels, and dynamic motion FX</span>
+        </div>
+        <button class="modal-close" data-close="editSceneModal">&times;</button>
+      </div>
+
+      <!-- Navigation Tabs inside the Editor -->
+      <div class="modal-tab-group" id="editSceneModalTabs" style="margin:12px 0">
+        <button type="button" class="modal-tab-btn active" data-tab="general">🏷️ General &amp; Speed</button>
+        <button type="button" class="modal-tab-btn" data-tab="fixtures">💡 Affected Fixtures (<span id="editSceneFixCount">0</span>)</button>
+        <button type="button" class="modal-tab-btn" data-tab="motion">🌀 Dynamic Motion &amp; FX</button>
+      </div>
+
+      <div class="modal-body" style="padding-top:4px">
+        <input type="hidden" id="editCuePage">
+        <input type="hidden" id="editCueId">
+        <input type="hidden" id="editCueIsSwitch">
+
+        <!-- TAB 1: General & Speed -->
+        <div id="editTabGeneral" class="edit-tab-content active">
+          <label>Scene / Cue Name</label>
+          <input type="text" id="editCueNameInput" class="form-input" placeholder="Cue Name">
+
+          <div id="editCueFadeRow" style="margin-top:12px">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px">
+              <label style="margin:0">Fade Time (Crossfade Speed)</label>
+              <span id="editCueFadeDisplay" style="font-family:monospace; font-weight:700; color:var(--accent-blue)">1.5s</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center">
+              <input type="number" id="editCueFadeInput" class="form-input" min="0" max="60" step="0.5" value="1.5" style="width:100px">
+              <div class="speed-quick-group" style="display:flex; gap:4px; flex:1">
+                <button type="button" class="speed-quick-btn edit-fade-snap" data-fade="0">0s Cut</button>
+                <button type="button" class="speed-quick-btn edit-fade-snap" data-fade="0.5">0.5s</button>
+                <button type="button" class="speed-quick-btn edit-fade-snap" data-fade="1.5">1.5s</button>
+                <button type="button" class="speed-quick-btn edit-fade-snap" data-fade="3.0">3.0s</button>
+                <button type="button" class="speed-quick-btn edit-fade-snap" data-fade="5.0">5.0s</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <label>Card Accent Color</label>
+            <div style="display:flex; gap:8px; align-items:center; margin-top:4px">
+              <input type="color" id="editCueColorInput" value="#58a6ff" style="width:42px; height:36px; border:none; border-radius:6px; cursor:pointer; background:none">
+              <div class="rec-swatch-bar" style="display:flex; gap:6px; flex-wrap:wrap; flex:1">
+                <span class="edit-swatch" data-color="#58a6ff" style="background:#58a6ff" title="Electric Blue"></span>
+                <span class="edit-swatch" data-color="#3fb950" style="background:#3fb950" title="Emerald Green"></span>
+                <span class="edit-swatch" data-color="#f85149" style="background:#f85149" title="Fire Red"></span>
+                <span class="edit-swatch" data-color="#ffaa00" style="background:#ffaa00" title="Sunburst Gold"></span>
+                <span class="edit-swatch" data-color="#00f3ff" style="background:#00f3ff" title="Neon Cyan"></span>
+                <span class="edit-swatch" data-color="#bc8cff" style="background:#bc8cff" title="Amethyst Purple"></span>
+                <span class="edit-swatch" data-color="#ffe0b2" style="background:#ffe0b2" title="Warm White"></span>
+                <span class="edit-swatch" data-color="#f0f8ff" style="background:#f0f8ff" title="Cool White"></span>
+                <span class="edit-swatch" data-color="#ff007f" style="background:#ff007f" title="Electric Pink"></span>
+                <span class="edit-swatch" data-color="#39ff14" style="background:#39ff14" title="Fiesta Lime"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Affected Fixtures & Levels -->
+        <div id="editTabFixtures" class="edit-tab-content">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <span style="font-size:0.75rem; color:var(--text-muted)">Fixtures stored in this scene look:</span>
+            <div style="display:flex; gap:6px">
+              <button type="button" id="btnEditSceneSelectAll" class="btn-sm-action" style="font-size:0.68rem; padding:2px 6px">Include All</button>
+              <button type="button" id="btnEditSceneDeselectAll" class="btn-sm-action" style="font-size:0.68rem; padding:2px 6px">Exclude All</button>
+            </div>
+          </div>
+          <div id="editSceneFixtureList" style="max-height:260px; overflow-y:auto; display:flex; flex-direction:column; gap:6px; border:1px solid var(--border-primary); border-radius:8px; padding:8px; background:var(--bg-primary)">
+            <!-- Dynamically populated fixture cards with dimmer %, color preview, and include checkbox -->
+          </div>
+        </div>
+
+        <!-- TAB 3: Dynamic Motion & FX -->
+        <div id="editTabMotion" class="edit-tab-content">
+          <label>Embedded Motion Effect (Moving Heads &amp; Washes)</label>
+          <select id="editCueFxWave" class="form-select" style="margin-top:4px">
+            <option value="off">🕊️ None (Steady Static Look — No Motion)</option>
+            <optgroup label="🌀 Moving Head Pan / Tilt Motions">
+              <option value="circle">🌀 360° Smooth Circle Sweep</option>
+              <option value="lissajous">♾️ Figure-8 (Lissajous Crossing)</option>
+              <option value="sweep">↔️ Horizontal Crowd Pan Sweep</option>
+              <option value="sine">↕️ Vertical Altar Nod (Tilt Wave)</option>
+              <option value="fly_in">🛫 Fly-In Stage Sweep</option>
+              <option value="can_can">🩰 Can-Can Kick (Odd/Even)</option>
+              <option value="tilt_saw">🌊 Waterfall Tilt Drop</option>
+              <option value="spiral">🌪️ Orbital Spiral Vortex</option>
+              <option value="v_formation">🦅 Chevron V-Fan</option>
+              <option value="head_nod">🥁 Kick-Drum Head Nod</option>
+              <option value="ballyhoo">⚡ Ballyhoo Praise</option>
+            </optgroup>
+            <optgroup label="🎨 Color &amp; Wash Chases">
+              <option value="rainbow">🌈 360° RGB Rainbow Wave</option>
+              <option value="ocean">🌊 Ocean Blue &amp; Cyan</option>
+              <option value="fire">🔥 Sunset Fire &amp; Gold</option>
+              <option value="worship">🕊️ Sanctuary Lavender</option>
+              <option value="holy_gold">👑 Holy Glory Gold</option>
+              <option value="aurora">🌌 Aurora Borealis</option>
+              <option value="pastel_dream">🌸 Pastel Dream</option>
+              <option value="dual_color">🔴 Dual Color Alternator</option>
+              <option value="police_chase">🚨 Police Red &amp; Blue</option>
+              <option value="color_pop_chase">✨ Spotlight Color Pop</option>
+              <option value="rgb_strobe_chase">🚦 RGB 3-Step Staccato</option>
+            </optgroup>
+            <optgroup label="💡 Intensity &amp; Strobe">
+              <option value="dimmer_pulse">💓 Smooth Dimmer Breathe / Pulse</option>
+              <option value="dimmer_chase">🥁 Rhythmic Dimmer Chase (1→2→3→4)</option>
+              <option value="heartbeat">❤️ Heartbeat Lub-Dub</option>
+              <option value="sparkler">🌟 Starlight Sparkler</option>
+              <option value="square_chase">⏹️ Hard Square Chase</option>
+              <option value="ramp_up_snap">📈 Ramp-Up Tension Snap</option>
+              <option value="candle">🕯️ Candlelight Flicker</option>
+              <option value="blinder_hit">💥 Blinder Impact Hit</option>
+              <option value="blinder_ripple">🌋 Audience Blinder Ripple</option>
+              <option value="strobe_pulse">⚡ Strobe Flash Burst Wave</option>
+              <option value="lightning_storm">🌩️ Electric Lightning Storm</option>
+            </optgroup>
+          </select>
+
+          <div id="editCueFxControls" style="margin-top:12px; display:flex; flex-direction:column; gap:8px">
+            <div class="color-slider-row">
+              <label>SPD</label>
+              <input type="range" id="editCueFxSpeed" min="10" max="180" value="40">
+              <span id="editCueFxSpeedV">40 BPM</span>
+            </div>
+            <div class="color-slider-row">
+              <label>SIZ</label>
+              <input type="range" id="editCueFxSize" min="5" max="100" value="50">
+              <span id="editCueFxSizeV">50%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Stage Action Strip -->
+        <div style="margin-top:14px; background:var(--bg-secondary); border:1px solid var(--border-primary); border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap">
+          <div style="display:flex; align-items:center; gap:8px">
+            <button type="button" id="btnPreviewCueLive" class="btn-sm-action" style="padding:4px 10px; font-weight:700; color:var(--accent-blue)" title="Temporarily preview this scene on stage &amp; 3D visualizer">👁️ Test On Stage</button>
+            <button type="button" id="btnLoadCueToProgrammer" class="btn-sm-action" style="padding:4px 10px; font-weight:700; color:var(--accent-yellow)" title="Load this look into color wheel &amp; XY pad to tweak live">🎛️ Load into Programmer</button>
+          </div>
+          <label style="display:flex; align-items:center; gap:6px; cursor:pointer; font-size:0.75rem; font-weight:700; color:var(--accent-red)">
+            <input type="checkbox" id="chkOverwriteCueLook"> 🔴 Overwrite with stage output
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border-primary); padding-top:12px; margin-top:14px">
+        <button id="btnDeleteCueFromModal" class="btn-danger" type="button" style="padding:6px 14px; font-size:0.8rem">🗑️ Delete Cue</button>
+        <button id="btnSaveCueChanges" class="btn-primary" type="button" style="padding:8px 22px; font-size:0.85rem; font-weight:700">💾 Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Showfile & Setup Manager Modal -->
+  <div id="showfileModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:620px">
+      <div class="modal-header">
+        <h2>💾 Showfile &amp; Console Setup Manager</h2>
+        <button class="modal-close" data-close="showfileModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Save Section -->
+        <div style="background:var(--bg-secondary); border:1px solid var(--border-primary); border-radius:10px; padding:14px; margin-bottom:16px">
+          <div style="font-weight:700; font-size:0.9rem; color:var(--text-primary); margin-bottom:8px">💾 Save Current Console Setup</div>
+          <div style="display:flex; gap:8px; margin-bottom:8px">
+            <input type="text" id="saveSetupNameInput" class="form-input" placeholder="e.g. Sunday Morning Service, Worship Night, Youth Event" style="flex:1">
+            <button id="btnSaveSetupToLibrary" class="btn-primary" style="padding:6px 14px; font-weight:700">💾 Save Setup</button>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px">
+            <span style="font-size:0.75rem; color:var(--text-muted)">Save directly into console library or download to your PC</span>
+            <button id="btnExportShowfile" class="btn-sm-action" style="padding:4px 10px; font-size:0.75rem; color:var(--accent-blue)">📥 Download File (.json)</button>
+          </div>
+        </div>
+
+        <!-- Import / Open File Section -->
+        <div style="background:var(--bg-secondary); border:1px solid var(--border-primary); border-radius:10px; padding:14px; margin-bottom:16px">
+          <div style="font-weight:700; font-size:0.9rem; color:var(--text-primary); margin-bottom:8px">📂 Open / Import Showfile from PC (.json)</div>
+          <div style="display:flex; gap:10px; align-items:center">
+            <input type="file" id="importShowfileInput" accept=".json" class="form-input" style="flex:1; padding:4px 8px; font-size:0.8rem">
+            <button id="btnApplyImportedShowfile" class="btn-primary" style="padding:6px 14px; font-weight:700">📂 Open &amp; Apply Setup</button>
+          </div>
+        </div>
+
+        <!-- Saved Setups Library -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px">
+            <span class="section-label" style="margin:0">📚 Console Saved Setups Library</span>
+            <button id="btnRefreshSetupsList" class="btn-sm-action" style="padding:2px 8px; font-size:0.7rem">🔄 Refresh</button>
+          </div>
+          <div id="savedSetupsContainer" style="max-height:240px; overflow-y:auto; border:1px solid var(--border-primary); border-radius:8px; padding:8px; background:var(--bg-primary)"></div>
+        </div>
+      </div>
+      <div class="modal-footer" style="text-align:right">
+        <button class="btn-danger modal-close" data-close="showfileModal" style="padding:6px 16px; font-size:0.8rem">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Customize Service Moods Modal -->
+  <div id="customizeMoodsModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:560px">
+      <div class="modal-header">
+        <h2>⚙️ Configure Church Service Moods</h2>
+        <button class="modal-close" data-close="customizeMoodsModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:12px; line-height:1.4">
+          Assign each quick-access mood button to any scene across your console pages. You can rename labels, change icon emojis, choose accent colors, and link to any custom look!
+        </div>
+        <div id="moodSlotsConfigContainer" style="display:flex; flex-direction:column; gap:10px">
+          <!-- Dynamically populated mood slots -->
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex; justify-content:space-between">
+        <button id="btnResetDefaultMoods" class="btn-sm-action" type="button" style="color:var(--text-muted); font-size:0.75rem">🔄 Factory Defaults</button>
+        <button id="btnSaveMoodsConfig" class="btn-primary" type="button">💾 Save Mood Setup</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DMX Output Interface & Hardware Configuration Modal -->
+  <div id="outputInterfaceModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:680px">
+      <div class="modal-header">
+        <h2 style="display:flex; align-items:center; gap:8px">
+          <span>🔌 DMX Output Interface &amp; Hardware</span>
+        </h2>
+        <button class="modal-close" data-close="outputInterfaceModal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="gap:14px">
+        <div style="font-size:0.78rem; color:var(--text-muted); line-height:1.4">
+          Select and configure the physical transmitter for your DMX512 universe. Changes apply instantly without restarting the console engine.
+        </div>
+
+        <!-- Mode Selection Cards Grid -->
+        <div>
+          <label style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:8px">Output Transmission Mode</label>
+          <div class="iface-mode-grid" id="ifaceModeGrid">
+            <div class="iface-mode-card active" data-mode="artnet">
+              <div class="iface-mode-icon">🌐</div>
+              <div class="iface-mode-name">Art-Net v4</div>
+              <div class="iface-mode-desc">Standard UDP Ethernet / Wi-Fi Broadcast &amp; Unicast</div>
+              <span class="iface-mode-pill">Recommended</span>
+            </div>
+
+            <div class="iface-mode-card" data-mode="serial">
+              <div class="iface-mode-icon">⚡</div>
+              <div class="iface-mode-name">USB FTDI DMX</div>
+              <div class="iface-mode-desc">Direct hardware cable (FT232R / Enttec Open DMX)</div>
+              <span class="iface-mode-pill">Direct Dongle</span>
+            </div>
+
+            <div class="iface-mode-card" data-mode="both">
+              <div class="iface-mode-icon">🔗</div>
+              <div class="iface-mode-name">Dual Output</div>
+              <div class="iface-mode-desc">Simultaneous broadcast to Art-Net AND USB Dongle</div>
+              <span class="iface-mode-pill">Hybrid</span>
+            </div>
+
+            <div class="iface-mode-card" data-mode="virtual">
+              <div class="iface-mode-icon">💻</div>
+              <div class="iface-mode-name">Offline Virtual</div>
+              <div class="iface-mode-desc">Silences output for offline programming &amp; rehearsals</div>
+              <span class="iface-mode-pill">Safe Rehearsal</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Art-Net Network Settings -->
+        <div id="ifaceArtnetSection" class="iface-section-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+            <span style="font-weight:700; font-size:0.88rem; color:var(--text-primary); display:flex; align-items:center; gap:6px">
+              <span>🌐 Art-Net Network Settings</span>
+            </span>
+            <span class="badge-accent" style="font-size:0.7rem; font-family:monospace">Port 6454 UDP</span>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label class="lib-field-label">Host Network Adapter (Auto-Detected)</label>
+            <select id="ifaceAdapterSelect" class="form-select" style="font-family:monospace; font-size:0.8rem"></select>
+          </div>
+
+          <div style="margin-bottom:10px">
+            <label class="lib-field-label">Target Destination IP</label>
+            <div style="display:flex; gap:6px; margin-bottom:8px; flex-wrap:wrap">
+              <button type="button" class="btn-sm-action iface-ip-preset active" data-ip="255.255.255.255" title="Broadcast to all lighting nodes on network">📡 Broadcast (255.255.255.255)</button>
+              <button type="button" class="btn-sm-action iface-ip-preset" data-ip="127.0.0.1" title="Loopback directly to Capture, grandMA onPC, or Wysiwyg on this PC">🖥️ Local 3D Visualizer (127.0.0.1)</button>
+              <button type="button" class="btn-sm-action iface-ip-preset" data-ip="custom" title="Enter specific node IP address">🎯 Custom IP</button>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center">
+              <input type="text" id="ifaceTargetIp" class="form-input" placeholder="255.255.255.255" value="255.255.255.255" style="font-family:monospace; font-weight:700; flex:1">
+              <div style="width:120px">
+                <input type="number" id="ifacePort" class="form-input" min="1" max="65535" value="6454" placeholder="Port" title="UDP Port (Standard is 6454)">
+              </div>
+            </div>
+          </div>
+
+          <!-- Art-Net Addressing Grid -->
+          <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px">
+            <div>
+              <label class="lib-field-label">Universe (0–15)</label>
+              <input type="number" id="ifaceUniverse" class="form-input" min="0" max="15" value="0">
+            </div>
+            <div>
+              <label class="lib-field-label">Subnet (0–15)</label>
+              <input type="number" id="ifaceSubnet" class="form-input" min="0" max="15" value="0">
+            </div>
+            <div>
+              <label class="lib-field-label">Net (0–127)</label>
+              <input type="number" id="ifaceNet" class="form-input" min="0" max="127" value="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: USB Serial Dongle Settings -->
+        <div id="ifaceSerialSection" class="iface-section-box" style="display:none">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px">
+            <span style="font-weight:700; font-size:0.88rem; color:var(--text-primary); display:flex; align-items:center; gap:6px">
+              <span>⚡ USB FTDI Dongle Configuration</span>
+            </span>
+            <span id="ifaceFtdiStatusBadge" class="badge-accent" style="font-size:0.7rem">FTDI Driver Ready</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:1.4fr 0.7fr 1fr; gap:10px">
+            <div>
+              <label class="lib-field-label">Serial / COM Port</label>
+              <select id="ifaceSerialPortSelect" class="form-select" style="font-family:monospace; font-size:0.8rem">
+                <option value="AUTO">🔄 Auto-Detect (COM / FTDI)</option>
+              </select>
+            </div>
+            <div>
+              <label class="lib-field-label">FTDI Idx</label>
+              <input type="number" id="ifaceSerialIndex" class="form-input" min="0" max="3" value="0">
+            </div>
+            <div>
+              <label class="lib-field-label">Baud Rate &amp; Timings</label>
+              <div style="padding:8px 10px; background:var(--bg-primary); border:1px solid var(--border-primary); border-radius:8px; font-family:monospace; font-size:0.72rem; color:var(--text-muted)">
+                250k 8N2 · Break 180µs
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section: Virtual / Simulation Notice -->
+        <div id="ifaceVirtualNotice" class="iface-section-box" style="display:none; background:rgba(210,153,34,0.06); border-color:rgba(210,153,34,0.3)">
+          <div style="display:flex; gap:10px; align-items:flex-start">
+            <span style="font-size:1.4rem">💡</span>
+            <div>
+              <div style="font-weight:700; font-size:0.85rem; color:var(--accent-yellow)">Offline Simulation Mode Active</div>
+              <div style="font-size:0.75rem; color:var(--text-muted); margin-top:4px; line-height:1.4">
+                DMX frames will not be sent to external network fixtures or USB cables. You can safely build and rehearse cues with the internal 3D visualizer and channel monitor without affecting stage lights.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Diagnostics Card -->
+        <div style="background:var(--bg-card); border:1px solid var(--border-primary); border-radius:10px; padding:12px 14px">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px">
+            <div style="display:flex; align-items:center; gap:16px">
+              <div>
+                <span style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; font-weight:700">Interface Status:</span>
+                <div id="ifaceDiagStatus" style="font-weight:700; font-size:0.85rem; color:var(--accent-green); margin-top:2px">● Online (Broadcasting)</div>
+              </div>
+              <div>
+                <span style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; font-weight:700">Live Clock:</span>
+                <div id="ifaceDiagFps" style="font-family:monospace; font-weight:700; font-size:0.85rem; color:var(--text-primary); margin-top:2px">33.0 FPS · 30.3ms</div>
+              </div>
+              <div>
+                <span style="font-size:0.7rem; color:var(--text-muted); text-transform:uppercase; font-weight:700">Total Frames:</span>
+                <div id="ifaceDiagFrames" style="font-family:monospace; font-weight:700; font-size:0.85rem; color:var(--accent-cyan); margin-top:2px">0</div>
+              </div>
+            </div>
+            <button type="button" id="btnSendTestFrame" class="btn-sm-action" style="padding:6px 14px; font-weight:700; color:var(--accent-yellow); border-color:rgba(210,153,34,0.4)">
+              📡 Send Test Frame
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center">
+        <button type="button" class="btn-sm-action modal-close" data-close="outputInterfaceModal" style="padding:6px 14px">Close</button>
+        <button type="button" id="btnSaveInterfaceConfig" class="btn-primary" style="padding:8px 24px; font-weight:700; background:linear-gradient(135deg, #1f6feb, #238636); border:none">
+          💾 Save &amp; Apply Interface
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom FX Wave & Chase Builder Modal -->
+  <div id="customFxModal" class="modal-overlay">
+    <div class="modal-box" style="max-width:720px">
+      <div class="modal-header">
+        <h2 id="customFxModalTitle" style="display:flex; align-items:center; gap:8px">
+          <span>🎛️ Custom FX Wave &amp; Chase Builder</span>
+        </h2>
+        <button class="modal-close" data-close="customFxModal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="gap:12px">
+        <input type="hidden" id="customFxId" value="">
+
+        <!-- Live Oscilloscope Preview Canvas -->
+        <div class="fx-scope-wrapper">
+          <div class="fx-scope-header">
+            <span style="font-weight:700; font-size:0.78rem; color:var(--accent-cyan)">📡 LIVE WAVE OSCILLOSCOPE PREVIEW</span>
+            <span id="fxScopeReadout" style="font-family:monospace; font-size:0.72rem; color:var(--text-muted)">Sine · 60 BPM · Spread 90°</span>
+          </div>
+          <canvas id="fxWaveScope" width="660" height="130" class="fx-wave-scope-canvas"></canvas>
+        </div>
+
+        <!-- Row 1: Identity & Target -->
+        <div style="display:grid; grid-template-columns:1.5fr 1fr 1fr; gap:10px">
+          <div>
+            <label class="lib-field-label">Effect Name</label>
+            <input type="text" id="customFxName" class="form-input" placeholder="e.g. Altar Glory Sweep">
+          </div>
+          <div>
+            <label class="lib-field-label">Bank Category</label>
+            <select id="customFxCategory" class="form-select">
+              <option value="movers">🌟 Moving Heads</option>
+              <option value="washes">🌈 Color Washes</option>
+              <option value="pars">💡 PARs &amp; Ambient</option>
+              <option value="strobes">⚡ COBs &amp; Strobes</option>
+            </select>
+          </div>
+          <div>
+            <label class="lib-field-label">Target Attribute</label>
+            <select id="customFxAttribute" class="form-select">
+              <option value="pan_tilt_2d">🎯 Pan + Tilt (2D)</option>
+              <option value="pan">↔️ Pan Only (1D)</option>
+              <option value="tilt">↕️ Tilt Only (1D)</option>
+              <option value="dimmer">💡 Dimmer / Intensity</option>
+              <option value="color_blend">🎨 Dual-Color Blend</option>
+              <option value="rainbow">🌈 Rainbow Hue</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="lib-field-label">Description (Optional)</label>
+          <input type="text" id="customFxDesc" class="form-input" placeholder="e.g. Smooth symmetrical sanctuary wave for worship chorus">
+        </div>
+
+        <!-- Row 2: Mathematical Waveform Shapes & Phase -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px">
+          <div>
+            <label class="lib-field-label">Primary Wave (Pan / Dim / Blend)</label>
+            <select id="customFxWavePrimary" class="form-select">
+              <option value="sin">〰️ Sine (Smooth)</option>
+              <option value="cos">〰️ Cosine (90° Shifted)</option>
+              <option value="triangle">🔺 Triangle (Linear)</option>
+              <option value="saw_up">📈 Sawtooth Up (Build)</option>
+              <option value="saw_down">📉 Sawtooth Down (Decay)</option>
+              <option value="square">⏹️ Square / Strobe Pulse</option>
+              <option value="bounce">🏀 Bounce (Abs Sine)</option>
+              <option value="random">🎲 Organic Random</option>
+            </select>
+          </div>
+          <div id="customFxWaveSecWrap">
+            <label class="lib-field-label">Secondary Wave (Tilt 2D)</label>
+            <select id="customFxWaveSecondary" class="form-select">
+              <option value="cos">〰️ Cosine (Circle/Oval)</option>
+              <option value="sin">〰️ Sine (Diagonal)</option>
+              <option value="triangle">🔺 Triangle</option>
+              <option value="saw_up">📈 Sawtooth Up</option>
+              <option value="saw_down">📉 Sawtooth Down</option>
+              <option value="square">⏹️ Square Step</option>
+              <option value="bounce">🏀 Bounce</option>
+              <option value="random">🎲 Random</option>
+            </select>
+          </div>
+          <div>
+            <label class="lib-field-label">Phase Distribution</label>
+            <select id="customFxPhaseStyle" class="form-select">
+              <option value="linear">➡️ Linear Cascade</option>
+              <option value="symmetrical">🦋 Center-Out Symmetrical</option>
+              <option value="odd_even">🔀 Odd / Even Flip</option>
+              <option value="reverse">⬅️ Reverse Cascade</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Row 3: Sliders -->
+        <div class="iface-section-box" style="display:flex; flex-direction:column; gap:8px">
+          <div class="color-slider-row">
+            <label style="width:82px">Speed BPM</label>
+            <input type="range" id="customFxSpeed" min="5" max="220" value="60" style="flex:1">
+            <span id="customFxSpeedV" style="width:65px; text-align:right; font-family:monospace; color:var(--accent-cyan)">60 BPM</span>
+          </div>
+          <div style="display:flex; gap:6px; margin-left:88px; margin-bottom:2px">
+            <button type="button" class="btn-sm-action cfx-bpm-preset" data-bpm="45" style="padding:2px 8px; font-size:0.7rem">45 Slow</button>
+            <button type="button" class="btn-sm-action cfx-bpm-preset" data-bpm="75" style="padding:2px 8px; font-size:0.7rem">75 Worship</button>
+            <button type="button" class="btn-sm-action cfx-bpm-preset" data-bpm="120" style="padding:2px 8px; font-size:0.7rem">120 Praise</button>
+            <button type="button" class="btn-sm-action cfx-bpm-preset" data-bpm="145" style="padding:2px 8px; font-size:0.7rem">145 Fast</button>
+          </div>
+          <div class="color-slider-row">
+            <label style="width:82px">Size / Depth</label>
+            <input type="range" id="customFxSize" min="5" max="100" value="60" style="flex:1">
+            <span id="customFxSizeV" style="width:65px; text-align:right; font-family:monospace; color:var(--accent-green)">60%</span>
+          </div>
+          <div class="color-slider-row">
+            <label style="width:82px">Phase Spread</label>
+            <input type="range" id="customFxPhaseSpread" min="0" max="360" value="90" style="flex:1">
+            <span id="customFxPhaseSpreadV" style="width:65px; text-align:right; font-family:monospace; color:var(--accent-purple)">90°</span>
+          </div>
+          <div class="color-slider-row" id="customFxDutyRow">
+            <label style="width:82px">Pulse Width</label>
+            <input type="range" id="customFxDuty" min="10" max="90" value="50" style="flex:1">
+            <span id="customFxDutyV" style="width:65px; text-align:right; font-family:monospace; color:var(--accent-yellow)">50%</span>
+          </div>
+        </div>
+
+        <!-- Row 4: Dual Color Pickers (visible for color_blend) -->
+        <div id="customFxColorRow" class="iface-section-box" style="display:none; justify-content:space-between; align-items:center; gap:12px">
+          <div style="display:flex; align-items:center; gap:8px">
+            <label class="lib-field-label" style="margin:0">Color A:</label>
+            <input type="color" id="customFxColorA" value="#0044ff" style="width:42px; height:30px; border:1px solid var(--border-primary); border-radius:6px; background:none; cursor:pointer">
+          </div>
+          <div style="display:flex; align-items:center; gap:8px">
+            <label class="lib-field-label" style="margin:0">Color B:</label>
+            <input type="color" id="customFxColorB" value="#00f3ff" style="width:42px; height:30px; border:1px solid var(--border-primary); border-radius:6px; background:none; cursor:pointer">
+          </div>
+          <div style="display:flex; gap:4px; flex-wrap:wrap">
+            <button type="button" class="btn-sm-action cfx-color-preset" data-ca="#0044ff" data-cb="#00f3ff" style="font-size:0.7rem">🌊 Ocean</button>
+            <button type="button" class="btn-sm-action cfx-color-preset" data-ca="#ff2200" data-cb="#ffaa00" style="font-size:0.7rem">🔥 Fire</button>
+            <button type="button" class="btn-sm-action cfx-color-preset" data-ca="#8a2be2" data-cb="#ff007f" style="font-size:0.7rem">🕊️ Praise</button>
+            <button type="button" class="btn-sm-action cfx-color-preset" data-ca="#ffaa00" data-cb="#ffffff" style="font-size:0.7rem">👑 Glory</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center; gap:10px">
+        <button type="button" id="btnTestCustomFxLive" class="btn-sm-action" style="padding:7px 14px; font-weight:700; color:var(--accent-yellow); border-color:rgba(210,153,34,0.4)">👁️ Test Live on Rig</button>
+        <div style="display:flex; gap:8px">
+          <button type="button" class="btn-sm-action modal-close" data-close="customFxModal" style="padding:7px 14px">Cancel</button>
+          <button type="button" id="btnSaveCustomFx" class="btn-primary" style="padding:8px 22px; font-weight:700; background:linear-gradient(135deg, #8957e5, #238636); border:none">💾 Save FX to Console</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/vendor/three.min.js"></script>
+  <script src="/static/js/vendor/OrbitControls.js"></script>
+  <script src="/static/js/api.js?v=7.53" defer></script>
+  <script src="/static/js/dmx_monitor.js?v=7.53" defer></script>
+  <script src="/static/js/fixture_builder.js?v=7.53" defer></script>
+  <script src="/static/js/stage3d.js?v=7.53" defer></script>
+  <script src="/static/js/ui.js?v=7.53" defer></script>
+
+</body>
+</html>

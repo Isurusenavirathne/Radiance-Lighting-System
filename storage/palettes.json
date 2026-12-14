@@ -1,0 +1,241 @@
+{
+  "colors": {
+    "warm_white": {
+      "label": "Warm White",
+      "hex": "#ffcc88",
+      "red": 255,
+      "green": 204,
+      "blue": 136,
+      "white": 200
+    },
+    "cool_white": {
+      "label": "Cool White",
+      "hex": "#e0e8ff",
+      "red": 224,
+      "green": 232,
+      "blue": 255,
+      "white": 255
+    },
+    "deep_blue": {
+      "label": "Deep Blue",
+      "hex": "#1e3a8a",
+      "red": 30,
+      "green": 58,
+      "blue": 138,
+      "white": 0
+    },
+    "congo_blue": {
+      "label": "Congo Blue",
+      "hex": "#1a0a4e",
+      "red": 26,
+      "green": 10,
+      "blue": 78,
+      "white": 0
+    },
+    "fire_red": {
+      "label": "Fire Red",
+      "hex": "#dc2626",
+      "red": 220,
+      "green": 38,
+      "blue": 38,
+      "white": 0
+    },
+    "amber": {
+      "label": "Amber",
+      "hex": "#f59e0b",
+      "red": 245,
+      "green": 158,
+      "blue": 11,
+      "white": 30
+    },
+    "lime_green": {
+      "label": "Lime Green",
+      "hex": "#84cc16",
+      "red": 132,
+      "green": 204,
+      "blue": 22,
+      "white": 0
+    },
+    "magenta": {
+      "label": "Magenta",
+      "hex": "#d946ef",
+      "red": 217,
+      "green": 70,
+      "blue": 239,
+      "white": 0
+    },
+    "ocean_cyan": {
+      "label": "Ocean Cyan",
+      "hex": "#06b6d4",
+      "red": 6,
+      "green": 182,
+      "blue": 212,
+      "white": 0
+    },
+    "lavender": {
+      "label": "Lavender",
+      "hex": "#a78bfa",
+      "red": 167,
+      "green": 139,
+      "blue": 250,
+      "white": 50
+    },
+    "neon_cyan": {
+      "label": "Neon Cyan (Turn It Up)",
+      "hex": "#00f5ff",
+      "red": 0,
+      "green": 245,
+      "blue": 255,
+      "white": 0
+    },
+    "electric_pink": {
+      "label": "Electric Pink (Turn It Up)",
+      "hex": "#ff007f",
+      "red": 255,
+      "green": 0,
+      "blue": 127,
+      "white": 0
+    },
+    "thanksgiving_gold": {
+      "label": "Thanksgiving Gold (Thank You Lord)",
+      "hex": "#f59e0b",
+      "red": 245,
+      "green": 158,
+      "blue": 11,
+      "white": 20
+    },
+    "sunburst_amber": {
+      "label": "Sunburst Amber (Thank You Lord)",
+      "hex": "#ea580c",
+      "red": 234,
+      "green": 88,
+      "blue": 12,
+      "white": 10
+    },
+    "fiesta_lime": {
+      "label": "Fiesta Lime (You Are Good)",
+      "hex": "#10b981",
+      "red": 16,
+      "green": 185,
+      "blue": 129,
+      "white": 0
+    },
+    "fiesta_coral": {
+      "label": "Fiesta Coral (You Are Good)",
+      "hex": "#f43f5e",
+      "red": 244,
+      "green": 63,
+      "blue": 94,
+      "white": 0
+    },
+    "fiesta_purple": {
+      "label": "Fiesta Purple (You Are Good)",
+      "hex": "#8b5cf6",
+      "red": 139,
+      "green": 92,
+      "blue": 246,
+      "white": 0
+    },
+    "sanctuary_violet": {
+      "label": "Sanctuary Violet (Highest Praise)",
+      "hex": "#7c3aed",
+      "red": 124,
+      "green": 58,
+      "blue": 237,
+      "white": 0
+    },
+    "reverent_amber": {
+      "label": "Reverent Amber (Highest Praise)",
+      "hex": "#d97706",
+      "red": 217,
+      "green": 119,
+      "blue": 6,
+      "white": 30
+    },
+    "sky_blue_resurrection": {
+      "label": "Sky Blue (Happy Day)",
+      "hex": "#0ea5e9",
+      "red": 14,
+      "green": 165,
+      "blue": 233,
+      "white": 0
+    },
+    "resurrection_gold": {
+      "label": "Resurrection Gold (Happy Day)",
+      "hex": "#fbbf24",
+      "red": 251,
+      "green": 191,
+      "blue": 36,
+      "white": 40
+    },
+    "heavenly_white": {
+      "label": "Heavenly White (Holy Forever)",
+      "hex": "#f8fafc",
+      "red": 248,
+      "green": 250,
+      "blue": 252,
+      "white": 255
+    },
+    "celestial_cyan": {
+      "label": "Celestial Cyan (Holy Forever)",
+      "hex": "#06b6d4",
+      "red": 6,
+      "green": 182,
+      "blue": 212,
+      "white": 0
+    },
+    "healing_emerald": {
+      "label": "Healing Emerald (Yahweh Rapha)",
+      "hex": "#059669",
+      "red": 5,
+      "green": 150,
+      "blue": 105,
+      "white": 0
+    },
+    "healing_teal": {
+      "label": "Healing Teal (Yahweh Rapha)",
+      "hex": "#0d9488",
+      "red": 13,
+      "green": 148,
+      "blue": 136,
+      "white": 0
+    }
+  },
+  "positions": {
+    "pulpit": {
+      "label": "Pulpit",
+      "pan": 32768,
+      "tilt": 30000
+    },
+    "altar": {
+      "label": "Altar / Cross",
+      "pan": 32768,
+      "tilt": 45000
+    },
+    "ceiling": {
+      "label": "Ceiling",
+      "pan": 32768,
+      "tilt": 55000
+    },
+    "audience": {
+      "label": "Audience",
+      "pan": 32768,
+      "tilt": 16000
+    },
+    "center_stage": {
+      "label": "Center Stage",
+      "pan": 32768,
+      "tilt": 32768
+    },
+    "stage_left": {
+      "label": "Stage Left",
+      "pan": 16384,
+      "tilt": 32768
+    },
+    "stage_right": {
+      "label": "Stage Right",
+      "pan": 49152,
+      "tilt": 32768
+    }
+  }
+}
