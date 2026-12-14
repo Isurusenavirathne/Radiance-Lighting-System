@@ -131,7 +131,7 @@ async def no_cache_middleware(request: Request, call_next):
     response.headers["Expires"] = "0"
     return response
 
-app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/static", StaticFiles(directory=str(config.STATIC_DIR)), name="static")
 
 class PatchFixtureReq(BaseModel):
     profile_id: str
@@ -227,7 +227,7 @@ class InterfaceConfigReq(BaseModel):
 
 @app.get("/")
 def get_index():
-    with open("templates/index.html", "r", encoding="utf-8") as f:
+    with open(config.TEMPLATES_DIR / "index.html", "r", encoding="utf-8") as f:
         return HTMLResponse(content=f.read())
 
 @app.get("/api/patch")
@@ -727,14 +727,14 @@ def reload_engine():
         groups_mgr.reload_all()
     return JSONResponse({"success": True})
 
-STORAGE_DIR = Path(__file__).resolve().parent / "storage"
-SETUPS_DIR = STORAGE_DIR / "setups"
+STORAGE_DIR = config.STORAGE_DIR
+SETUPS_DIR = config.SETUPS_DIR
 SETUPS_DIR.mkdir(parents=True, exist_ok=True)
-PROFILES_PATH = STORAGE_DIR / "profiles.json"
-PATCH_PATH = STORAGE_DIR / "patch.json"
-PRESETS_PATH = STORAGE_DIR / "presets.json"
-PALETTES_PATH = STORAGE_DIR / "palettes.json"
-GROUPS_PATH = STORAGE_DIR / "groups.json"
+PROFILES_PATH = config.PROFILES_PATH
+PATCH_PATH = config.PATCH_PATH
+PRESETS_PATH = config.PRESETS_PATH
+PALETTES_PATH = config.PALETTES_PATH
+GROUPS_PATH = config.GROUPS_PATH
 
 class SaveSetupReq(BaseModel):
     name: str

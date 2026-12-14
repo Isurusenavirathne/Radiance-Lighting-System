@@ -25,10 +25,10 @@ LTP_TYPES = {
     "red", "green", "blue", "white", "amber", "uv"
 }
 
-STORAGE_DIR = Path(__file__).resolve().parent.parent / "storage"
-PRESETS_PATH = STORAGE_DIR / "presets.json"
-PALETTES_PATH = STORAGE_DIR / "palettes.json"
-CUSTOM_FX_PATH = getattr(config, "CUSTOM_FX_PATH", STORAGE_DIR / "custom_fx.json")
+STORAGE_DIR = config.STORAGE_DIR
+PRESETS_PATH = config.PRESETS_PATH
+PALETTES_PATH = config.PALETTES_PATH
+CUSTOM_FX_PATH = config.CUSTOM_FX_PATH
 
 # Deterministic Frame Clock: 33.0 Hz (30.3 ms tick)
 ENGINE_HZ = float(getattr(config, "ENGINE_FPS", 33.0))

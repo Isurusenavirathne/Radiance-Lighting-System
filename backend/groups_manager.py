@@ -11,11 +11,13 @@ import uuid
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 
+import config
+
 logger = logging.getLogger("groups_manager")
 
-STORAGE_DIR = Path(__file__).resolve().parent.parent / "storage"
-GROUPS_PATH = STORAGE_DIR / "groups.json"
-PATCH_PATH = STORAGE_DIR / "patch.json"
+STORAGE_DIR = config.STORAGE_DIR
+GROUPS_PATH = config.GROUPS_PATH
+PATCH_PATH = config.PATCH_PATH
 
 class GroupsManager:
     def __init__(self):

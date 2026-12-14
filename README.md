@@ -27,6 +27,21 @@ pip install -r requirements.txt
 python app.py
 ```
 
+## Windows packages
+
+The Windows launcher can start the local server and open the console in your browser. The console
+shows a short stage-lighting splash screen while its page loads. User show data is stored under
+`%LOCALAPPDATA%\Radiance Lighting System\storage`.
+
+To build the portable folder/ZIP and installer:
+
+1. Install Python 3.10 or newer and Inno Setup 6.
+2. From PowerShell in the project folder, run `.\packaging\build_windows.ps1`.
+3. Find the portable folder and ZIP, plus `RadianceLightingSystemSetup.exe`, in `dist\`.
+
+The launcher binds only to `127.0.0.1`. The packaged app still requires a compatible USB-DMX driver
+or a venue-local Art-Net network for real hardware output.
+
 ## Run in GitHub Codespaces
 
 1. In the repository, select **Code > Codespaces > Create codespace on main**.
@@ -111,5 +126,5 @@ Copy `secrets.h.example` to `secrets.h` and enter your Wi-Fi details. `secrets.h
 
 ## Licence and credits
 
-MIT licence - see `LICENSE`. Fixture definitions come from the Open Fixture Library (MIT) and the
-3D view uses three.js (MIT). Full notices are in `NOTICE.md`.
+This project is proprietary; see `LICENSE`. Fixture definitions come from the Open Fixture Library
+(MIT), and the 3D view uses three.js (MIT). Full notices are in `NOTICE.md`.

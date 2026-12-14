@@ -7,6 +7,14 @@
   <link rel="stylesheet" href="/static/css/style.css?v=7.53">
 </head>
 <body>
+  <div class="startup-splash" id="startupSplash" role="status" aria-live="polite">
+    <div class="startup-splash-content">
+      <span class="startup-splash-kicker">LIGHTING CONSOLE</span>
+      <h1>Radiance</h1>
+      <p>Preparing your stage</p>
+      <div class="startup-splash-progress" aria-hidden="true"><span></span></div>
+    </div>
+  </div>
   <div id="toastContainer" class="toast-container"></div>
 
   <header class="top-ribbon">
@@ -2216,6 +2224,31 @@
   <script src="/static/js/fixture_builder.js?v=7.53" defer></script>
   <script src="/static/js/stage3d.js?v=7.53" defer></script>
   <script src="/static/js/ui.js?v=7.53" defer></script>
+  <script>
+    (function () {
+      var splash = document.getElementById("startupSplash");
+      if (!splash) return;
+
+      var dismissed = false;
+      function dismissSplash() {
+        if (dismissed) return;
+        dismissed = true;
+        splash.classList.add("startup-splash-hidden");
+        window.setTimeout(function () { splash.remove(); }, 650);
+      }
+
+      function scheduleDismissal() {
+        window.setTimeout(dismissSplash, 900);
+      }
+
+      if (document.readyState === "complete") {
+        scheduleDismissal();
+      } else {
+        window.addEventListener("load", scheduleDismissal, { once: true });
+      }
+      window.setTimeout(dismissSplash, 7000);
+    })();
+  </script>
 
 </body>
 </html>

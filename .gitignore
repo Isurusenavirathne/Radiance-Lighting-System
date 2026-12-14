@@ -3,6 +3,8 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+/build/
+/dist/
 
 # Your show data and settings (created at runtime - keep these private)
 storage/patch.json
@@ -13,6 +15,7 @@ storage/interface_config.json
 storage/setups/
 storage/*.db-wal
 storage/*.db-shm
+storage/logs/
 
 # Raw Open Fixture Library download
 # (rebuild with: python tools/build_fixture_database.py --download)

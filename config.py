@@ -1,16 +1,44 @@
 """
-Copyright (c) 2026 Radiance Lighting System Project
-Distributed under the terms of the MIT License.
+Copyright (c) 2026 Isuru Senavirathna. All rights reserved.
+Proprietary software. See LICENSE for details.
 Open-standard DMX512 and Art-Net lighting control platform.
 """
 from __future__ import annotations
 import os
+import shutil
+import sys
 from pathlib import Path
 
 VERSION = "1.0.0"
 
 BASE_DIR = Path(__file__).resolve().parent
-STORAGE_DIR = BASE_DIR / "storage"
+IS_FROZEN = bool(getattr(sys, "frozen", False))
+RESOURCE_DIR = Path(getattr(sys, "_MEIPASS", BASE_DIR))
+
+
+def _seed_packaged_storage(source_dir: Path, storage_dir: Path) -> None:
+    storage_dir.mkdir(parents=True, exist_ok=True)
+    for filename in ("fixtures.db", "profiles.json", "palettes.json"):
+        source = source_dir / filename
+        if not source.is_file():
+            raise FileNotFoundError(f"Bundled storage resource is missing: {source}")
+        destination = storage_dir / filename
+        if not destination.exists():
+            shutil.copy2(source, destination)
+
+
+if IS_FROZEN:
+    local_app_data = os.environ.get("LOCALAPPDATA")
+    if local_app_data:
+        STORAGE_DIR = Path(local_app_data) / "Radiance Lighting System" / "storage"
+    else:
+        STORAGE_DIR = Path.home() / "AppData" / "Local" / "Radiance Lighting System" / "storage"
+    _seed_packaged_storage(RESOURCE_DIR / "storage", STORAGE_DIR)
+else:
+    STORAGE_DIR = BASE_DIR / "storage"
+
+STATIC_DIR = RESOURCE_DIR / "static"
+TEMPLATES_DIR = RESOURCE_DIR / "templates"
 FIXTURES_DB_PATH = STORAGE_DIR / "fixtures.db"
 PROFILES_PATH = STORAGE_DIR / "profiles.json"
 PATCH_PATH = STORAGE_DIR / "patch.json"

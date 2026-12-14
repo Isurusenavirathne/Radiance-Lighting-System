@@ -8,11 +8,13 @@ import json, logging, os, threading
 from pathlib import Path
 from typing import Optional, List, Dict, Any
 
+import config
+
 logger = logging.getLogger("patch_manager")
 
-STORAGE_DIR = Path(__file__).resolve().parent.parent / "storage"
-PROFILES_PATH = STORAGE_DIR / "profiles.json"
-PATCH_PATH = STORAGE_DIR / "patch.json"
+STORAGE_DIR = config.STORAGE_DIR
+PROFILES_PATH = config.PROFILES_PATH
+PATCH_PATH = config.PATCH_PATH
 
 class PatchManager:
     def __init__(self):
