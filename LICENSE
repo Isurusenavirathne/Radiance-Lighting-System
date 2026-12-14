@@ -1,21 +1,19 @@
-MIT License
+Copyright (c) 2026 Isuru Senavirathna. All rights reserved.
 
-Copyright (c) 2026 Radiance Lighting System Project
+PROPRIETARY SOFTWARE — ALL RIGHTS RESERVED
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This repository and its contents, including source code, documentation, designs,
+and other materials, are the intellectual property of Isuru Senavirathna, except
+for third-party components identified separately.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+You may view this repository on GitHub for personal evaluation and review only.
+No permission or license is granted to use, copy, modify, adapt, merge, create
+derivative works from, publish, distribute, sublicense, sell, or otherwise
+exploit any part of this project without prior written permission from the
+copyright holder.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Any use beyond viewing for personal evaluation requires prior written
+authorization from the copyright holder.
+
+Third-party components remain subject to their respective licenses. This notice
+does not override any rights or exceptions provided by applicable law.
